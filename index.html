@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LTcine TV — La Parole du Jour</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5.0.0/index.css" rel="stylesheet">
+<style>
+  :root{
+    --blue:#1F66FF;
+    --gold:#FFC107;
+    --black:#000000;
+    --blue-soft:rgba(31,102,255,0.18);
+    --blue-glow:rgba(31,102,255,0.45);
+    --glass:rgba(255,255,255,0.06);
+    --glass-strong:rgba(255,255,255,0.10);
+    --border:rgba(255,255,255,0.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:#000;
+    color:#fff;
+    overflow-x:hidden;
+    min-height:100vh;
+    position:relative;
+  }
+  /* Fond animé */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(31,102,255,0.35), transparent 45%),
+      radial-gradient(circle at 85% 70%, rgba(255,193,7,0.18), transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(31,102,255,0.25), transparent 55%),
+      #000;
+    z-index:-2;
+  }
+  body::after{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size:60px 60px;
+    z-index:-1;
+    pointer-events:none;
+  }
+  .orb{
+    position:fixed;border-radius:50%;filter:blur(80px);opacity:.5;z-index:-1;
+    animation:float 18s ease-in-out infinite;
+  }
+  .orb.o1{width:400px;height:400px;background:var(--blue);top:-100px;left:-100px}
+  .orb.o2{width:350px;height:350px;background:var(--gold);bottom:-80px;right:-80px;animation-delay:-6s;opacity:.25}
+  .orb.o3{width:300px;height:300px;background:var(--blue);top:40%;left:60%;animation-delay:-12s;opacity:.2}
+  @keyframes float{
+    0%,100%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(40px,-30px) scale(1.1)}
+  }
+
+  /* Header */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    background:rgba(0,0,0,0.55);
+    border-bottom:1px solid var(--border);
+  }
+  .top-bar{
+    display:flex;align-items:center;gap:14px;
+    padding:14px 20px;
+  }
+  .menu-btn{
+    background:var(--glass);
+    border:1px solid var(--border);
+    color:#fff;
+    width:44px;height:44px;border-radius:12px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+    cursor:pointer;transition:.3s;
+    backdrop-filter:blur(10px);
+  }
+  .menu-btn:hover{background:var(--blue-soft);border-color:var(--blue);transform:scale(1.05)}
+  .menu-btn span{width:20px;height:2px;background:var(--gold);border-radius:2px;transition:.3s}
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Playfair Display',serif;
+    font-size:22px;font-weight:700;
+    letter-spacing:.5px;
+  }
+  .logo-icon{
+    width:40px;height:40px;border-radius:12px;
+    background:linear-gradient(135deg,var(--blue),#4d8bff);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 20px var(--blue-glow);
+    position:relative;
+  }
+  .logo-icon::after{
+    content:"";position:absolute;inset:2px;border-radius:10px;
+    background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);
+  }
+  .logo-icon svg{position:relative;z-index:1}
+  .logo .tv{color:var(--gold);font-weight:900}
+  .spacer{flex:1}
+  .bell{
+    width:44px;height:44px;border-radius:12px;
+    background:var(--glass);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:.3s;position:relative;
+    backdrop-filter:blur(10px);
+  }
+  .bell:hover{background:rgba(255,193,7,.15);border-color:var(--gold);transform:scale(1.05)}
+  .bell.active{background:rgba(255,193,7,.25);border-color:var(--gold);box-shadow:0 0 20px rgba(255,193,7,.4)}
+  .bell.active svg{animation:ring 1s ease-in-out infinite}
+  @keyframes ring{
+    0%,100%{transform:rotate(0)}
+    20%{transform:rotate(15deg)}
+    40%{transform:rotate(-15deg)}
+    60%{transform:rotate(10deg)}
+    80%{transform:rotate(-10deg)}
+  }
+  .bell .dot{
+    position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;
+    background:var(--gold);box-shadow:0 0 8px var(--gold);
+    display:none;
+  }
+  .bell.active .dot{display:block;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* Marquee verset */
+  .marquee{
+    border-top:1px solid var(--border);
+    background:linear-gradient(90deg,rgba(31,102,255,.15),rgba(255,193,7,.1),rgba(31,102,255,.15));
+    padding:10px 0;overflow:hidden;white-space:nowrap;
+    position:relative;
+  }
+  .marquee::before,.marquee::after{
+    content:"";position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none;
+  }
+  .marquee::before{left:0;background:linear-gradient(90deg,#000,transparent)}
+  .marquee::after{right:0;background:linear-gradient(-90deg,#000,transparent)}
+  .marquee-track{
+    display:inline-block;animation:scroll 60s linear infinite;
+    font-family:'Playfair Display',serif;font-style:italic;
+    color:var(--gold);font-size:15px;
+  }
+  .marquee-track b{color:#fff;font-style:normal;margin:0 8px}
+  @keyframes scroll{
+    from{transform:translateX(0)}
+    to{transform:translateX(-50%)}
+  }
+
+  /* Sidebar */
+  .sidebar{
+    position:fixed;top:0;left:0;bottom:0;width:320px;
+    background:rgba(10,15,30,0.85);
+    backdrop-filter:blur(30px) saturate(180%);
+    border-right:1px solid var(--border);
+    transform:translateX(-100%);transition:transform .4s cubic-bezier(.4,0,.2,1);
+    z-index:100;
+    overflow-y:auto;
+  }
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-head{
+    padding:24px 20px;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .close-btn{
+    background:var(--glass);border:1px solid var(--border);color:#fff;
+    width:36px;height:36px;border-radius:10px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .close-btn:hover{background:rgba(255,0,0,.2);border-color:#ff4d4d}
+  .nav-section{padding:16px 12px}
+  .nav-title{
+    font-size:11px;text-transform:uppercase;letter-spacing:2px;
+    color:var(--gold);margin:12px 8px;font-weight:700;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 14px;border-radius:12px;cursor:pointer;
+    color:#ddd;font-size:14px;transition:.2s;
+    margin-bottom:4px;
+  }
+  .nav-item:hover{background:var(--blue-soft);color:#fff;transform:translateX(4px)}
+  .nav-item.active{background:linear-gradient(90deg,var(--blue-soft),transparent);color:#fff;border-left:3px solid var(--gold)}
+  .nav-item svg{flex-shrink:0}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);
+    backdrop-filter:blur(4px);z-index:99;
+    opacity:0;pointer-events:none;transition:.3s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+
+  /* Main */
+  main{
+    max-width:1100px;margin:0 auto;padding:30px 20px 80px;
+  }
+  .view{display:none;animation:fadeIn .5s ease}
+  .view.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Glass card */
+  .glass{
+    background:var(--glass);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid var(--border);
+    border-radius:24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .glass::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  }
+
+  /* Hero verset du jour */
+  .hero{
+    padding:40px 32px;margin-bottom:24px;
+    background:linear-gradient(135deg,rgba(31,102,255,.2),rgba(31,102,255,.05));
+    position:relative;
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 14px;border-radius:100px;
+    background:rgba(255,193,7,.15);
+    border:1px solid rgba(255,193,7,.4);
+    color:var(--gold);font-size:12px;font-weight:600;
+    letter-spacing:1px;text-transform:uppercase;
+    margin-bottom:20px;
+  }
+  .hero-badge .pulse-dot{
+    width:6px;height:6px;border-radius:50%;background:var(--gold);
+    box-shadow:0 0 8px var(--gold);animation:pulse 1.5s infinite;
+  }
+  .hero-day{
+    font-size:13px;color:rgba(255,255,255,.6);margin-bottom:8px;
+    letter-spacing:1px;text-transform:uppercase;
+  }
+  .verse-text{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(22px,3vw,32px);
+    line-height:1.5;font-weight:500;
+    color:#fff;margin-bottom:20px;
+    text-shadow:0 2px 20px rgba(31,102,255,.3);
+  }
+  .verse-ref{
+    display:inline-block;
+    font-size:15px;color:var(--gold);font-weight:700;
+    letter-spacing:1px;
+    padding:6px 16px;border-radius:100px;
+    background:rgba(255,193,7,.1);
+    border:1px solid rgba(255,193,7,.3);
+  }
+
+  /* Explanation */
+  .explain{
+    padding:32px;margin-bottom:24px;
+  }
+  .explain h3{
+    font-family:'Playfair Display',serif;
+    font-size:22px;margin-bottom:16px;color:var(--gold);
+    display:flex;align-items:center;gap:10px;
+  }
+  .explain p{
+    font-size:15.5px;line-height:1.8;color:rgba(255,255,255,.85);
+    margin-bottom:12px;
+  }
+  .theme-tag{
+    display:inline-block;padding:4px 12px;border-radius:100px;
+    background:var(--blue-soft);border:1px solid rgba(31,102,255,.4);
+    color:#8ab4ff;font-size:12px;margin-top:10px;
+  }
+
+  /* Navigation jour */
+  .day-nav{
+    display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;
+  }
+  .day-nav button{
+    flex:1;min-width:140px;
+    padding:14px 20px;border-radius:14px;
+    background:var(--glass);border:1px solid var(--border);
+    color:#fff;cursor:pointer;font-size:14px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:.3s;backdrop-filter:blur(10px);
+  }
+  .day-nav button:hover{background:var(--blue-soft);border-color:var(--blue);transform:translateY(-2px)}
+  .day-nav button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .day-picker{
+    padding:14px 20px;border-radius:14px;
+    background:var(--glass);border:1px solid var(--border);
+    color:#fff;font-size:14px;backdrop-filter:blur(10px);
+    cursor:pointer;
+  }
+
+  /* Grille calendrier */
+  .calendar-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));
+    gap:8px;padding:24px;
+  }
+  .cal-day{
+    aspect-ratio:1;border-radius:12px;
+    background:var(--glass);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-weight:600;font-size:14px;
+    transition:.2s;position:relative;
+  }
+  .cal-day:hover{background:var(--blue-soft);border-color:var(--blue);transform:scale(1.05)}
+  .cal-day.today{background:linear-gradient(135deg,var(--blue),#4d8bff);border-color:var(--gold);box-shadow:0 0 15px var(--blue-glow)}
+  .cal-day.selected{background:rgba(255,193,7,.2);border-color:var(--gold);color:var(--gold)}
+
+  /* Thèmes cards */
+  .theme-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;margin-top:20px;
+  }
+  .theme-card{
+    padding:24px;cursor:pointer;transition:.3s;
+  }
+  .theme-card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 40px rgba(255,193,7,.15)}
+  .theme-card .icon{
+    width:50px;height:50px;border-radius:14px;
+    background:linear-gradient(135deg,var(--blue),#4d8bff);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:16px;box-shadow:0 0 20px var(--blue-glow);
+  }
+  .theme-card h4{
+    font-family:'Playfair Display',serif;
+    font-size:19px;margin-bottom:10px;color:#fff;
+  }
+  .theme-card p{font-size:13.5px;color:rgba(255,255,255,.7);line-height:1.6}
+
+  /* Prophéties */
+  .prophecy-list{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+  .prophecy-item{
+    padding:22px;transition:.3s;
+  }
+  .prophecy-item:hover{border-color:var(--gold)}
+  .prophecy-head{
+    display:flex;align-items:center;gap:12px;margin-bottom:14px;
+  }
+  .prophecy-num{
+    width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--gold),#ffd54f);
+    color:#000;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .prophecy-title{font-family:'Playfair Display',serif;font-size:17px;color:#fff}
+  .prophecy-cols{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;
+  }
+  @media(max-width:640px){.prophecy-cols{grid-template-columns:1fr}}
+  .prophecy-col{
+    padding:14px;border-radius:14px;
+    background:rgba(31,102,255,.08);border:1px solid rgba(31,102,255,.2);
+  }
+  .prophecy-col.fulfill{background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.25)}
+  .prophecy-col h5{
+    font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+    color:var(--gold);margin-bottom:8px;font-weight:700;
+  }
+  .prophecy-col.fulfill h5{color:#8ab4ff}
+  .prophecy-col .ref{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:4px}
+  .prophecy-col .txt{font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.9);font-style:italic}
+  .prophecy-exp{
+    font-size:14px;line-height:1.7;color:rgba(255,255,255,.8);
+    padding:14px;border-radius:12px;background:rgba(255,255,255,.03);
+    border-left:3px solid var(--gold);
+  }
+
+  /* Footer */
+  footer{
+    text-align:center;padding:30px 20px;
+    color:rgba(255,255,255,.5);font-size:13px;
+    border-top:1px solid var(--border);
+    margin-top:40px;
+  }
+  footer b{color:var(--gold)}
+
+  /* Section title */
+  .section-title{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(26px,4vw,36px);
+    margin-bottom:8px;
+    background:linear-gradient(90deg,#fff,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .section-sub{color:rgba(255,255,255,.6);margin-bottom:24px;font-size:14px}
+
+  /* Toast */
+  .toast{
+    position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);
+    padding:14px 24px;border-radius:14px;
+    background:rgba(10,15,30,.9);backdrop-filter:blur(20px);
+    border:1px solid var(--gold);color:#fff;
+    box-shadow:0 10px 40px rgba(255,193,7,.3);
+    z-index:200;transition:.4s;opacity:0;
+    font-size:14px;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}
+  ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+  @media(max-width:640px){
+    .sidebar{width:85%}
+    .hero{padding:28px 22px}
+    .explain{padding:24px 20px}
+  }
+</style>
+</head>
+<body>
+
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="orb o3"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="top-bar">
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFC107" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div>LTcine<span class="tv">TV</span></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="bell" id="bellBtn" title="Notification quotidienne à 6h00">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFC107" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span class="dot"></span>
+    </div>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC107" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div>LTcine<span class="tv">TV</span></div>
+    </div>
+    <button class="close-btn" id="closeBtn">✕</button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-title">Navigation</div>
+    <div class="nav-item active" data-view="home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Verset du jour
+    </div>
+    <div class="nav-item" data-view="calendar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Choisir un jour
+    </div>
+
+    <div class="nav-title">Thèmes bibliques</div>
+    <div class="nav-item" data-view="grace">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      Sauvés par la grâce
+    </div>
+    <div class="nav-item" data-view="suffisance">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Suffisance de Christ
+    </div>
+    <div class="nav-item" data-view="peche">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      Nature pécheresse
+    </div>
+    <div class="nav-item" data-view="idolatrie">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Les vices de l'ennemi
+    </div>
+    <div class="nav-item" data-view="adoration">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="10"/></svg>
+      Adorer en esprit & vérité
+    </div>
+
+    <div class="nav-title">Prophéties</div>
+    <div class="nav-item" data-view="prophecies">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Prophéties accomplies
+    </div>
+
+    <div class="nav-title">À propos</div>
+    <div class="nav-item" data-view="about">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      À propos
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main>
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="glass hero">
+      <div class="hero-badge"><span class="pulse-dot"></span> Verset du jour</div>
+      <div class="hero-day" id="heroDay"></div>
+      <div class="verse-text" id="verseText"></div>
+      <div class="verse-ref" id="verseRef"></div>
+    </div>
+
+    <div class="glass explain">
+      <h3>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFC107" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12c1 1 1 2 1 3h6c0-1 0-2 1-3a7 7 0 0 0-4-12z"/></svg>
+        Explication & méditation
+      </h3>
+      <div id="verseExplanation"></div>
+      <div class="theme-tag" id="verseTheme"></div>
+    </div>
+
+    <div class="day-nav">
+      <button id="prevDay">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Jour précédent
+      </button>
+      <button id="todayBtn">Aujourd'hui</button>
+      <button id="nextDay">
+        Jour suivant
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <select class="day-picker" id="dayPicker"></select>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section class="view" id="view-calendar">
+    <h2 class="section-title">Calendrier des 365 jours</h2>
+    <p class="section-sub">Choisissez un jour pour vous inspirer de la Parole de Dieu.</p>
+    <div class="glass">
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+  </section>
+
+  <!-- GRACE -->
+  <section class="view" id="view-grace">
+    <h2 class="section-title">Sauvés par la grâce</h2>
+    <p class="section-sub">Le salut est un don gratuit de Dieu, reçu par la foi, non par les œuvres.</p>
+    <div class="glass explain">
+      <h3>Qu'est-ce que la grâce ?</h3>
+      <p>La grâce (<em>charis</em> en grec) est la faveur imméritée de Dieu envers l'homme pécheur. Ce n'est pas une récompense pour nos efforts, mais un cadeau gratuit acheté par le sang de Jésus-Christ à la croix.</p>
+      <p>L'apôtre Paul l'affirme avec force : <i>« C'est par la grâce que vous êtes sauvés, par le moyen de la foi. Et cela ne vient pas de vous, c'est le don de Dieu. Ce n'est point par les œuvres, afin que personne ne se glorifie »</i> (Éphésiens 2:8-9).</p>
+      <p>Toute tentative d'ajouter nos œuvres au sacrifice de Christ revient à déclarer que sa mort était insuffisante. Or, quand Jésus cried <b>« Tout est accompli »</b> (Jean 19:30), Il signifiait que le prix du salut était entièrement payé.</p>
+    </div>
+    <div class="theme-grid" id="graceGrid"></div>
+  </section>
+
+  <!-- SUFFISANCE -->
+  <section class="view" id="view-suffisance">
+    <h2 class="section-title">La suffisance de Jésus-Christ</h2>
+    <p class="section-sub">Christ suffit. En Lui se trouve tout ce dont nous avons besoin pour le salut et la vie.</p>
+    <div class="glass explain">
+      <h3>Jésus est suffisant</h3>
+      <p>La Bible déclare que <b>toute la plénitude de la divinité habite en Jésus corporellement</b> (Colossiens 2:9). Il n'est pas un sauveur parmi d'autres, ni un complément à nos efforts : Il est LE Sauveur complet.</p>
+      <p>Il est <b>le chemin, la vérité et la vie</b> (Jean 14:6). Il est <b>le médiateur unique</b> entre Dieu et les hommes (1 Timothée 2:5). Il est <b>l'auteur et le consommateur de la foi</b> (Hébreux 12:2).</p>
+      <p>En Lui, nous avons la rédemption par son sang, la rémission des péchés, la sagesse, la justice, la sanctification et la glorification (1 Corinthiens 1:30). Rien ne manque.</p>
+    </div>
+    <div class="theme-grid" id="suffisanceGrid"></div>
+  </section>
+
+  <!-- PECHE -->
+  <section class="view" id="view-peche">
+    <h2 class="section-title">La nature pécheresse de l'homme</h2>
+    <p class="section-sub">Tous ont péché et sont privés de la gloire de Dieu.</p>
+    <div class="glass explain">
+      <h3>Le diagnostic divin</h3>
+      <p>L'Écriture est sans équivoque : <i>« Il n'y a point de juste, pas même un seul »</i> (Romains 3:10). Depuis la chute d'Adam, l'humanité entière est contaminée par le péché — dans sa pensée, ses désirs, ses actes.</p>
+      <p><i>« Toutes nos œuvres sont comme un vêtement souillé »</i> (Ésaïe 64:6). Nos meilleures intentions, nos efforts religieux, nos sacrifices personnels ne peuvent effacer une seule faute devant un Dieu saint.</p>
+      <p>Si le salut pouvait s'obtenir par les œuvres, Christ serait mort en vain (Galates 2:21). C'est précisément parce que l'homme est incapable de se sauver lui-même que Dieu a envoyé son Fils.</p>
+    </div>
+    <div class="theme-grid" id="pecheGrid"></div>
+  </section>
+
+  <!-- IDOLATRIE -->
+  <section class="view" id="view-idolatrie">
+    <h2 class="section-title">Les vices de l'ennemi</h2>
+    <p class="section-sub">Comment le diable séduit les nations à travers l'idolâtrie pour recevoir l'adoration qui n'appartient qu'à Dieu.</p>
+    <div class="glass explain">
+      <h3>Le piège de l'idolâtrie</h3>
+      <p>Dès la tentation dans le désert, Satan révèle son désir profond : <i>« Tu adoreras le Seigneur, ton Dieu, et tu le serviras lui seul »</i> (Matthieu 4:10). Le diable voulait que Jésus se prosterne devant lui — il voulait l'adoration.</p>
+      <p>Depuis la chute, l'ennemi utilise l'idolâtrie comme arme principale : statues, ancêtres, astres, esprits, fétiches, images taillées. Tout ce qui détourne le cœur de l'homme du Créateur pour le tourner vers la créature vient de lui.</p>
+      <p>Paul le déclare : <i>« Ce qu'ils immolent, ils l'immolent à des démons, et non à Dieu »</i> (1 Corinthiens 10:20). Derrière chaque idole se cache une puissance démoniaque qui vole la gloire due au seul vrai Dieu.</p>
+      <p>L'idolâtrie n'est pas seulement une erreur religieuse : c'est une trahison cosmique, un vol de la gloire divine, et une prison pour les âmes.</p>
+    </div>
+    <div class="theme-grid" id="idolatrieGrid"></div>
+  </section>
+
+  <!-- ADORATION -->
+  <section class="view" id="view-adoration">
+    <h2 class="section-title">Adorer en esprit et en vérité</h2>
+    <p class="section-sub">Dieu cherche de tels adorateurs.</p>
+    <div class="glass explain">
+      <h3>Le véritable culte</h3>
+      <p>Jésus l'a déclaré à la femme samaritaine : <i>« L'heure vient où ce ne sera ni sur cette montagne ni à Jérusalem que vous adorerez le Père... Mais l'heure vient, et elle est déjà venue, où les vrais adorateurs adoreront le Père en esprit et en vérité »</i> (Jean 4:21-23).</p>
+      <p>Adorer en <b>esprit</b>, c'est adorer par le Saint-Esprit, depuis le cœur régénéré, non selon la chair ni les rituels extérieurs. Adorer en <b>vérité</b>, c'est adorer selon la révélation de Dieu dans sa Parole, non selon nos inventions.</p>
+      <p><i>« Tu adoreras le Seigneur, ton Dieu, et tu le serviras lui seul »</i> (Matthieu 4:10). Ce commandement est absolu. Aucune créature — ange, saint, ancêtre, image, astre — ne peut recevoir l'adoration réservée au Dieu trine.</p>
+      <p>L'adoration n'est pas un moment de la semaine : c'est une disposition permanente de tout notre être, livré à Celui qui nous a créés et rachetés.</p>
+    </div>
+    <div class="theme-grid" id="adorationGrid"></div>
+  </section>
+
+  <!-- PROPHECIES -->
+  <section class="view" id="view-prophecies">
+    <h2 class="section-title">Prophéties accomplies</h2>
+    <p class="section-sub">L'Ancien Testament annonçait, le Nouveau Testament accomplit.</p>
+    <div class="prophecy-list" id="prophecyList"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="view" id="view-about">
+    <h2 class="section-title">À propos</h2>
+    <p class="section-sub">LTcine TV — La Parole de Dieu, chaque jour.</p>
+    <div class="glass explain">
+      <h3>Notre mission</h3>
+      <p>LTcine TV est une plateforme dédiée à la méditation quotidienne de la Parole de Dieu, version Louis Segond (LSG). Chaque jour, un verset est proposé avec une explication, couvrant l'ensemble des Écritures — de la Genèse à l'Apocalypse.</p>
+      <p>Les versets sont choisis pour prêcher la suffisance de Jésus-Christ, le salut par la grâce seule, la nature pécheresse de l'homme, et la nécessité d'adorer Dieu en esprit et en vérité.</p>
+      <h3 style="margin-top:24px">Fonctionnalités</h3>
+      <p>• 365 versets bibliques avec explications<br>
+      • Notification quotidienne à 6h00 (option cloche)<br>
+      • Verset du jour défilant en haut de l'écran<br>
+      • Calendrier pour choisir un jour précis<br>
+      • Thèmes approfondis sur la grâce, la suffisance de Christ, la nature pécheresse, l'idolâtrie et l'adoration<br>
+      • Catalogue des prophéties de l'Ancien Testament accomplies en Christ</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Conçu avec ❤ par <b>Josias Lawatali Paré</b> — LTcine TV © 2026
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   DONNÉES BIBLIQUES — 365 versets LSG
+   Couverture : Genèse → Apocalypse
+   Thèmes : suffisance de Christ, salut par grâce, nature pécheresse, idolâtrie, adoration
+   ========================================================= */
+
+const VERSES = [
+  // JOUR 1-10 : Genèse & chute
+  {d:"Genèse 1:1",t:"Au commencement, Dieu créa les cieux et la terre.",e:"Avant toute chose, Dieu est. Il n'a pas de commencement, Il EST. La Bible s'ouvre non pas sur une démonstration de l'existence de Dieu, mais sur la déclaration majestueuse de sa souveraineté créatrice. Tout ce qui existe Lui doit l'existence.",th:"Création — Dieu souverain"},
+  {d:"Genèse 3:15",t:"Je mettrai inimitié entre toi et la femme, entre ta postérité et sa postérité : celle-ci t'écrasera la tête, et tu lui blesseras le talon.",e:"C'est le premier évangile de l'histoire (proto-evangile). Dès la chute, Dieu annonce la venue d'une postérité féminine — Christ — qui écrasera la tête du serpent. Le salut est promis avant même que le péché n'ait pleinement déployé ses ravages.",th:"Prophétie — Christ vainqueur"},
+  {d:"Genèse 15:6",t:"Abram crut à l'Éternel, et l'Éternel le lui compta comme justice.",e:"Voici le fondement de la justification par la foi, mille ans avant la loi. Abram n'a rien fait pour mériter cette justice : il a cru, et Dieu la lui a imputée. Paul s'appuiera sur ce verset pour démontrer que le salut a toujours été par la foi (Romains 4).",th:"Salut par la foi"},
+  {d:"Genèse 22:8",t:"Abraham dit : Dieu se pourvoira lui-même de l'agneau pour l'holocauste, mon fils.",e:"Sur le mont Moriah, Abraham prophétise sans le savoir : Dieu lui-même fournira l'agneau. Cet agneau, c'est Christ, offert des siècles plus tard sur cette même colline où sera bâti Jérusalem. Le salut vient de Dieu, pas de l'homme.",th:"Suffisance de Christ"},
+  {d:"Exode 12:13",t:"Le sang vous servira de signe sur les maisons où vous serez ; je verrai le sang, et je passerai par-dessus vous.",e:"La Pâque préfigure parfaitement le salut : ce n'est pas la perfection d'Israël qui le sauve, mais le sang de l'agneau appliqué sur les linteaux. De même, aujourd'hui, ce n'est pas notre justice mais le sang de Christ qui nous couvre.",th:"Salut par le sang"},
+  {d:"Deutéronome 6:13",t:"Tu craindras l'Éternel, ton Dieu, tu le serviras, et tu jureras par son nom.",e:"L'adoration et la crainte appartiennent à Dieu seul. Aucun intermédiaire créé, aucun ange, aucun saint ne peut recevoir ce qui n'est dû qu'au Seigneur. Ce commandement fonde le refus biblique de toute idolâtrie.",th:"Adoration exclusive"},
+  {d:"Deutéronome 8:3",t:"L'homme ne vit pas de pain seulement, mais de tout ce qui sort de la bouche de l'Éternel.",e:"Jésus reprendra ces mots face à Satan (Matthieu 4:4). La Parole de Dieu est plus essentielle que la nourriture. Christ est la Parole faite chair : en Lui, nous trouvons la vraie nourriture qui nourrit l'âme éternellement.",th:"Suffisance de Christ"},
+  {d:"Josué 1:8",t:"Que ce livre de la loi ne s'éloigne point de ta bouche ; médite-le jour et nuit.",e:"La méditation de la Parole n'est pas une option mais la condition d'une vie fructueuse. Christ, la Parole vivante, doit habiter en nous richement. C'est par elle que nous sommes sanctifiés et dirigés.",th:"Parole de Dieu"},
+  {d:"Juges 6:15",t:"Gédéon lui dit : Ah ! Seigneur, avec quoi délivrerai-je Israël ? Voici, ma famille est la plus pauvre dans Manassé... L'Éternel lui dit : Je serai avec toi.",e:"Face à notre faiblesse, Dieu ne dit pas « débrouille-toi », mais « Je serai avec toi ». La suffisance n'est pas en nous, elle est en Lui. Christ est notre force, notre sagesse, notre délivrance.",th:"Suffisance de Christ"},
+  {d:"1 Samuel 16:7",t:"L'Éternel ne considère pas ce que l'homme considère ; l'homme regarde à l'apparence, mais l'Éternel regarde au cœur.",e:"Dieu ne choisit pas selon les critères humains. Il regarde le cœur. Le salut ne dépend ni de notre apparence, ni de notre statut, ni de nos œuvres visibles, mais de la grâce qui atteint le cœur croyant.",th:"Grâce souveraine"},
+
+  // JOUR 11-25 : Poésie & Sagesse
+  {d:"Psaume 1:1-2",t:"Heureux l'homme qui ne marche pas selon le conseil des méchants... Mais qui trouve son plaisir dans la loi de l'Éternel.",e:"Le bonheur véritable ne vient ni des richesses ni du succès, mais de la communion avec Dieu par sa Parole. Christ est la Parole vivante : trouver son plaisir en Lui, c'est trouver la vraie félicité.",th:"Bénédiction"},
+  {d:"Psaume 19:7",t:"La loi de l'Éternel est parfaite, elle restaure l'âme.",e:"La Parole de Dieu accomplit ce que la loi humaine ne peut faire : elle restaure l'âme. Christ, Parole faite chair, restaure pleinement ceux qui viennent à Lui.",th:"Parole de Dieu"},
+  {d:"Psaume 23:1",t:"L'Éternel est mon berger : je ne manquerai de rien.",e:"Christ est le bon berger (Jean 10:11). En Lui, nous ne manquons de rien — ni de pardon, ni de paix, ni de provision, ni de vie éternelle. Sa suffisance comble tous nos besoins.",th:"Suffisance de Christ"},
+  {d:"Psaume 32:1",t:"Heureux celui à qui la transgression est remise, à qui le péché est pardonné !",e:"David, après sa chute, découvre la béatitude du pardon. Ce pardon n'est pas mérité mais accordé. C'est l'Évangile en germe : le pécheur est déclaré heureux non parce qu'il est juste, mais parce qu'il est pardonné.",th:"Pardon — Grâce"},
+  {d:"Psaume 34:18",t:"L'Éternel est près de ceux qui ont le cœur brisé, et il sauve ceux qui ont l'esprit dans l'abattement.",e:"Dieu ne cherche pas les forts, les parfaits, les autosuffisants. Il vient aux brisés. Le salut commence quand l'homme reconnaît sa détresse spirituelle. Christ est venu pour les malades, non pour les bien-portants.",th:"Grâce aux humbles"},
+  {d:"Psaume 40:6-8",t:"Tu ne désires ni sacrifice ni offrande... Alors je dis : Voici, je viens... pour faire, ô Dieu, ta volonté.",e:"Cité en Hébreux 10:5-7 comme accompli en Christ. Les sacrifices animaux ne pouvaient ôter le péché ; il fallait un corps parfait, une obéissance parfaite — Christ seul les a offerts.",th:"Suffisance de Christ"},
+  {d:"Psaume 51:10",t:"O Dieu ! crée en moi un cœur pur, renouvelle en moi un esprit bien disposé.",e:"Après son péché, David ne cherche pas à se réformer lui-même : il demande une création nouvelle. Seule la nouvelle naissance en Christ peut accomplir cette transformation radicale.",th:"Nouvelle naissance"},
+  {d:"Psaume 103:12",t:"Autant l'orient est éloigné de l'occident, autant il éloigne de nous nos transgressions.",e:"Le pardon de Dieu n'est pas partiel ni temporaire : il est total. En Christ, nos péchés sont ôtés à une distance infinie. Aucune condamnation ne peut plus nous atteindre (Romains 8:1).",th:"Pardon total"},
+  {d:"Psaume 116:15",t:"Précieuse aux yeux de l'Éternel est la mort de ceux qui l'aiment.",e:"La mort des croyants n'est pas un échec mais un passage précieux. Christ a vaincu la mort, et ceux qui sont à Lui passent de la vie à la vie.",th:"Victoire sur la mort"},
+  {d:"Psaume 130:3-4",t:"Si tu retiens les iniquités, Seigneur, qui subsistera ? Mais le pardon se trouve auprès de toi.",e:"Question rhétorique : personne ne subsisterait. C'est pourquoi le salut ne peut être que par grâce. Heureusement, le pardon est en Dieu — et ce pardon est pleinement révélé en Christ.",th:"Grâce seule"},
+  {d:"Proverbes 3:5-6",t:"Confie-toi en l'Éternel de tout ton cœur, et ne t'appuie pas sur ta sagesse.",e:"Le salut et la vie chrétienne reposent sur la confiance, non sur l'intelligence humaine. S'appuyer sur sa propre justice, c'est rejeter la justice de Christ.",th:"Foi vs œuvres"},
+  {d:"Proverbes 14:12",t:"Telle voie paraît droite à un homme, mais son issue, c'est la voie de la mort.",e:"Toutes les religions, philosophies et moralismes qui ne passent pas par Christ mènent à la perdition. Il n'y a qu'un chemin vers Dieu, et c'est Jésus.",th:"Christ seul"},
+  {d:"Proverbes 30:5",t:"Toute la parole de Dieu est éprouvée. Il est un bouclier pour ceux qui cherchent en lui un refuge.",e:"La Parole est fiable à 100%. Christ, Parole faite chair, est le bouclier de ceux qui fuient vers Lui. Aucun autre refuge n'est aussi sûr.",th:"Suffisance de Christ"},
+  {d:"Ecclésiaste 12:13",t:"Crains Dieu et observe ses commandements. C'est là ce que doit faire tout homme.",e:"Le devoir essentiel de l'homme n'est pas de se réaliser lui-même, mais de craindre et servir Dieu. Christ a parfaitement accompli ce devoir à notre place.",th:"Devoir de l'homme"},
+  {d:"Cantique 2:4",t:"Il m'a conduite dans la maison du vin, et son drapeau sur moi, c'est l'amour.",e:"Image de l'amour de Christ pour son Église. Il nous introduit dans la joie de son salut et déploie sur nous sa bannière d'amour — amour qui nous sauve, non nos mérites.",th:"Amour de Christ"},
+  {d:"Ésaïe 1:18",t:"Venez et discutons, dit l'Éternel. Si vos péchés sont comme le cramoisi, ils deviendront blancs comme la neige.",e:"Invitation gracieuse : Dieu lui-même prend l'initiative du pardon. Le lavage n'est pas par nos œuvres mais par son sang. Christ est l'agneau qui blanchit les pécheurs.",th:"Pardon — Grâce"},
+  {d:"Ésaïe 6:5",t:"Malheur à moi ! je suis perdu, car je suis un homme dont les lèvres sont souillées...",e:"Devant la sainteté de Dieu, le juste Ésaïe se reconnaît perdu. La vraie rencontre avec Dieu commence toujours par la conviction de notre indignité. Christ est venu chercher de tels perdus.",th:"Nature pécheresse"},
+  {d:"Ésaïe 9:5",t:"Car un enfant nous est né, un fils nous est donné... on l'appelle Admirable, Conseiller, Dieu puissant, Père éternel, Prince de la paix.",e:"Prophétie messianique majeure : l'enfant de Bethléhem est appelé Dieu puissant, Père éternel. Jésus-Christ est pleinement Dieu et pleinement homme — suffisant pour sauver.",th:"Prophétie — Christ"},
+  {d:"Ésaïe 40:31",t:"Mais ceux qui se confient en l'Éternel renouvellent leur force.",e:"La force du croyant ne vient pas de lui-même mais de sa confiance en Dieu. En Christ, nous trouvons une force inépuisable pour le combat de la foi.",th:"Force en Christ"},
+  {d:"Ésaïe 53:5",t:"Mais il était blessé pour nos péchés, brisé pour nos iniquités ; le châtiment qui nous donne la paix est tombé sur lui.",e:"Sommet prophétique de l'Ancien Testament. Christ a porté nos péchés, subi notre châtiment. La paix avec Dieu n'est pas acquise par nos œuvres mais par ses blessures.",th:"Suffisance de Christ"},
+  {d:"Ésaïe 53:6",t:"Nous étions tous errants comme des brebis, chacun suivait sa propre voie ; l'Éternel a fait retomber sur lui l'iniquité de nous tous.",e:"Diagnostic universel : tous égarés. Solution divine : tous nos péchés sur Lui. Le salut est entièrement l'œuvre de Dieu, de A à Z.",th:"Salut par grâce"},
+  {d:"Ésaïe 55:1",t:"Vous tous qui avez soif, venez aux eaux ! Même celui qui n'a pas d'argent, venez !",e:"Le salut est gratuit. Il est offert à ceux qui n'ont rien à payer. Toute tentative d'y ajouter un prix est une insulte au sacrifice de Christ.",th:"Grâce gratuite"},
+  {d:"Ésaïe 64:6",t:"Nous sommes tous comme des impurs, et toutes nos œuvres sont comme un vêtement souillé.",e:"Même nos meilleures œuvres, vues par un Dieu saint, sont souillées. Aucune œuvre humaine ne peut nous justifier. Christ seul est notre justice.",th:"Nature pécheresse"},
+  {d:"Ésaïe 59:1-2",t:"Non, la main de l'Éternel n'est pas trop courte pour sauver... Mais ce sont vos crimes qui mettent une séparation entre vous et votre Dieu.",e:"Dieu est capable de sauver — le problème n'est pas de son côté. Le problème est le péché humain. Christ est la solution : il a ôté ce qui séparait.",th:"Suffisance de Christ"},
+  {d:"Jérémie 17:5",t:"Maudit soit l'homme qui se confie dans l'homme, qui prend la chair pour appui, et qui détourne son cœur de l'Éternel !",e:"Avertissement solennel : se confier en l'homme — y compris en ses propres œuvres ou en des intermédiaires humains — c'est se maudire soi-même. Christ seul est notre appui.",th:"Christ seul"},
+  {d:"Jérémie 29:11",t:"Car je connais les projets que j'ai formés sur vous, projets de paix et non de malheur, afin de vous donner un avenir et de l'espérance.",e:"Promesse de grâce : Dieu a un plan de salut pour son peuple. Ce plan s'accomplit en Christ, notre paix et notre espérance.",th:"Espérance en Christ"},
+  {d:"Jérémie 31:33",t:"Je mettrai ma loi au dedans d'eux, je l'écrirai dans leur cœur.",e:"Nouvelle alliance annoncée : non plus des tables de pierre, mais des cœurs transformés. Christ, par son Esprit, écrit sa loi dans le cœur régénéré.",th:"Nouvelle alliance"},
+  {d:"Ézéchiel 36:26",t:"Je vous donnerai un cœur nouveau, et je mettrai en vous un esprit nouveau.",e:"L'homme naturel est incapable de plaire à Dieu. Il faut une régénération — la nouvelle naissance en Christ. C'est un don, pas une réalisation personnelle.",th:"Nouvelle naissance"},
+  {d:"Daniel 9:24-25",t:"Soixante-dix semaines sont fixées... pour faire cesser la transgression, pour mettre fin au péché, pour expier l'iniquité...",e:"Prophétie chronologique précise annonçant la venue du Messie et son œuvre expiatoire. Christ l'a accomplie à la croix, mettant définitivement fin au péché pour ceux qui croient.",th:"Prophétie — Christ"},
+  {d:"Osée 6:6",t:"C'est à l'amour que je prends plaisir, non aux sacrifices.",e:"Dieu désire un cœur aimant, non des rituels. Christ a parfaitement aimé le Père et nous a aimés jusqu'à la mort — voilà le vrai sacrifice qui plaît à Dieu.",th:"Amour vs religion"},
+  {d:"Michée 6:8",t:"On t'a fait connaître ce qui est bien... c'est de pratiquer la justice, d'aimer la miséricorde, et de marcher humblement avec ton Dieu.",e:"Résumé de la vie pleasing à Dieu : justice, miséricorde, humilité. Christ a parfaitement incarné ces trois réalités, et c'est en Lui seul que nous les trouvons.",th:"Vie en Christ"},
+  {d:"Habacuc 2:4",t:"Le juste vivra par sa foi.",e:"Ce verset, répété trois fois dans le NT (Romains 1:17, Galates 3:11, Hébreux 10:38), est le fondement de la Réformation : le salut est par la foi seule, du début à la fin.",th:"Foi seule"},
+  {d:"Sophonie 3:17",t:"L'Éternel, ton Dieu, est au milieu de toi, un sauveur qui te délivre ; il sera pour toi une source de joie.",e:"Dieu lui-même est notre Sauveur. Il ne délègue pas le salut : il l'accomplit en personne, en Christ. Et ce salut est source de joie profonde.",th:"Joie du salut"},
+  {d:"Aggée 2:9",t:"Je donnerai la paix dans ce lieu, dit l'Éternel des armées.",e:"La paix véritable ne vient ni des circonstances ni des efforts humains, mais de la présence de Dieu. Christ est notre paix (Éphésiens 2:14).",th:"Paix en Christ"},
+  {d:"Zacharie 9:9",t:"Ton roi vient à toi ; il est juste et victorieux, il est humble et monté sur un âne.",e:"Prophétie accomplie lors de l'entrée triomphale de Jésus à Jérusalem (Matthieu 21:5). Il est le roi humble, juste et sauveur.",th:"Prophétie — Christ"},
+  {d:"Zacharie 12:10",t:"Ils tourneront les regards vers moi, celui qu'ils ont percé.",e:"Prophétie de la crucifixion, écrite des siècles avant. Jean la cite en Jean 19:37. Christ a été percé pour nous, accomplissant ainsi les Écritures.",th:"Prophétie — crucifixion"},
+  {d:"Malachie 3:1",t:"Voici, j'enverrai mon messager... Et soudain entrera dans son temple le Seigneur que vous cherchez.",e:"Jean-Baptiste est le messager ; Christ est le Seigneur qui entre dans son temple. La prophétie s'est accomplie littéralement.",th:"Prophétie — Christ"},
+  {d:"Malachie 4:2",t:"Mais il arrivera du soleil de justice la guérison pour ceux qui craignent mon nom.",e:"Christ est ce soleil de justice. En Lui, lumière, justice et guérison pour tous ceux qui craignent Dieu.",th:"Suffisance de Christ"},
+
+  // JOUR 41-80 : Évangiles
+  {d:"Matthieu 1:21",t:"Elle enfantera un fils, et tu lui donneras le nom de Jésus ; c'est lui qui sauvera son peuple de ses péchés.",e:"Le nom même de Jésus signifie « l'Éternel sauve ». Sa mission n'est pas d'améliorer l'homme mais de le sauver de ses péchés — œuvre que seul Dieu peut accomplir.",th:"Suffisance de Christ"},
+  {d:"Matthieu 4:10",t:"Tu adoreras le Seigneur, ton Dieu, et tu le serviras lui seul.",e:"Réponse de Jésus à Satan. L'adoration n'appartient qu'à Dieu. Aucun ange, aucun saint, aucune créature ne peut la recevoir. Christ scelle ce commandement éternel.",th:"Adoration exclusive"},
+  {d:"Matthieu 5:3",t:"Heureux les pauvres en esprit, car le royaume des cieux est à eux !",e:"Le royaume n'appartient pas aux autosuffisants mais à ceux qui reconnaissent leur pauvreté spirituelle. Christ est venu pour ces pauvres-là.",th:"Grâce aux humbles"},
+  {d:"Matthieu 5:6",t:"Heureux ceux qui ont faim et soif de la justice, car ils seront rassasiés !",e:"Ce rassasiement ne vient pas de notre propre justice mais de celle de Christ imputée. En Lui, nous sommes pleinement rassasiés.",th:"Justice de Christ"},
+  {d:"Matthieu 9:12-13",t:"Ce ne sont pas ceux qui se portent bien qui ont besoin de médecin, mais les malades... Je ne suis pas venu appeler des justes, mais des pécheurs.",e:"Jésus le déclare clairement : son ministère s'adresse aux pécheurs, non aux justes par leurs œuvres. Le salut est pour ceux qui reconnaissent leur maladie.",th:"Grâce aux pécheurs"},
+  {d:"Matthieu 11:28",t:"Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.",e:"Invitation universelle de Christ. Le repos n'est pas dans la religion, les œuvres ou les rituels, mais en Lui seul.",th:"Suffisance de Christ"},
+  {d:"Matthieu 11:29",t:"Prenez mon joug sur vous et recevez mon instruction ; car je suis doux et humble de cœur.",e:"Le joug de Christ est léger car il porte lui-même le fardeau. Son instruction mène à la vie éternelle.",th:"Suffisance de Christ"},
+  {d:"Matthieu 16:24-25",t:"Si quelqu'un veut venir après moi, qu'il renonce à lui-même, qu'il se charge de sa croix, et qu'il me suive.",e:"Suivre Christ, c'est renoncer à sa propre justice. Celui qui veut sauver sa vie la perdra ; celui qui la perdra pour Christ la trouvera.",th:"Discipulat"},
+  {d:"Matthieu 18:3",t:"Si vous ne vous convertissez et ne devenez comme les petits enfants, vous n'entrerez pas dans le royaume des cieux.",e:"L'entrée au royaume requiert une conversion radicale et une humilité d'enfant. Pas de place pour l'orgueil, les œuvres méritoires ou l'autosuffisance.",th:"Nouvelle naissance"},
+  {d:"Matthieu 20:28",t:"Le Fils de l'homme est venu, non pour être servi, mais pour servir et donner sa vie comme la rançon de plusieurs.",e:"La rançon est payée intégralement par Christ. Rien à ajouter. Le salut est accompli, pas en cours.",th:"Suffisance de Christ"},
+  {d:"Matthieu 26:28",t:"Car ceci est mon sang, le sang de la nouvelle alliance, qui est répandu pour plusieurs, pour la rémission des péchés.",e:"La coupe de la Cène proclame : la rémission des péchés est dans le sang de Christ, pas dans nos œuvres.",th:"Salut par le sang"},
+  {d:"Matthieu 28:18-20",t:"Tout pouvoir m'a été donné dans le ciel et sur la terre... Et voici, je suis avec vous tous les jours.",e:"Christ ressuscité détient tout pouvoir. Sa présence permanente est la garantie que son œuvre est accomplie et suffisante.",th:"Suffisance de Christ"},
+  {d:"Marc 10:45",t:"Le Fils de l'homme est venu... donner sa vie comme la rançon de plusieurs.",e:"Même vérité qu'en Matthieu : la rançon est complète. Christ a tout payé.",th:"Rançon complète"},
+  {d:"Marc 16:15-16",t:"Allez par tout le monde, prêchez la bonne nouvelle à toute la création. Celui qui croira et sera baptisé sera sauvé.",e:"Le salut est lié à la foi, non aux œuvres. La Bonne Nouvelle est que Christ a tout accompli ; il ne reste qu'à croire.",th:"Foi seule"},
+  {d:"Luc 1:68-69",t:"Béni soit le Seigneur... il nous a suscité un puissant sauveur dans la maison de David.",e:"Zacharie prophétise : le salut vient de Dieu, par la lignée de David, en la personne de Christ.",th:"Prophétie — Christ"},
+  {d:"Luc 2:10-11",t:"Je vous annonce une bonne nouvelle... il vous est né un Sauveur, qui est le Christ, le Seigneur.",e:"La naissance de Jésus est l'annonce du salut universel. En Lui seul se trouve le salut.",th:"Évangile"},
+  {d:"Luc 4:18",t:"L'Esprit du Seigneur est sur moi, parce qu'il m'a oint pour annoncer une bonne nouvelle aux pauvres.",e:"Jésus cite Ésaïe 61 et déclare : « Aujourd'hui cette parole s'est accomplie ». Il est l'accomplissement de toutes les promesses.",th:"Suffisance de Christ"},
+  {d:"Luc 15:7",t:"De même, il y aura plus de joie dans le ciel pour un seul pécheur qui se repent, que pour 99 justes qui n'ont pas besoin de repentance.",e:"Le cœur de Dieu est tourné vers les pécheurs. Le salut n'est pas pour ceux qui se croient justes.",th:"Grâce aux pécheurs"},
+  {d:"Luc 18:13-14",t:"Le publicain... dit : Mon Dieu, sois apaisé envers moi, qui suis un pécheur. Je vous le dis, celui-ci descendit chez lui justifié.",e:"Le pharisien compte ses œuvres ; le publicain implore la miséricorde. C'est ce dernier qui est justifié. La justification est par la grâce, reçue par la foi.",th:"Justification par la foi"},
+  {d:"Luc 19:10",t:"Le Fils de l'homme est venu chercher et sauver ce qui était perdu.",e:"Mission claire de Christ : chercher et sauver les perdus. Il ne cherche pas les accomplis mais les perdus.",th:"Suffisance de Christ"},
+  {d:"Luc 23:43",t:"Je te le dis en vérité, aujourd'hui tu seras avec moi dans le paradis.",e:"Au brigand sur la croix : salut instantané, sans œuvres, sans rituels, par la foi seule. Preuve éclatante que le salut est par grâce.",th:"Salut par grâce"},
+  {d:"Jean 1:1",t:"Au commencement était la Parole, et la Parole était avec Dieu, et la Parole était Dieu.",e:"Christ est éternel, distinct du Père, et pleinement Dieu. Il est suffisant car Il est Dieu lui-même.",th:"Divinité de Christ"},
+  {d:"Jean 1:12",t:"Mais à tous ceux qui l'ont reçue, à ceux qui croient en son nom, elle a donné le pouvoir de devenir enfants de Dieu.",e:"La nouvelle naissance s'obtient par la foi, non par la naissance naturelle ni par la volonté de l'homme.",th:"Nouvelle naissance"},
+  {d:"Jean 1:29",t:"Voici l'agneau de Dieu, qui ôte le péché du monde.",e:"Jean-Baptiste désigne Christ comme l'agneau parfait. Il ôte — au sens propre « enlève » — le péché du monde. Œuvre complète.",th:"Suffisance de Christ"},
+  {d:"Jean 3:3",t:"Si un homme ne naît de nouveau, il ne peut voir le royaume de Dieu.",e:"Condition absolue : la nouvelle naissance. Non une amélioration morale, mais une création nouvelle par l'Esprit.",th:"Nouvelle naissance"},
+  {d:"Jean 3:16",t:"Car Dieu a tant aimé le monde qu'il a donné son Fils unique, afin que quiconque croit en lui ne périsse point, mais qu'il ait la vie éternelle.",e:"Le verset le plus connu de la Bible résume l'Évangile : amour de Dieu, don de son Fils, condition unique (croire), résultat (vie éternelle).",th:"Évangile"},
+  {d:"Jean 3:18",t:"Celui qui croit en lui n'est point jugé ; mais celui qui ne croit pas est déjà jugé.",e:"Le salut ou la condamnation dépend d'une seule chose : croire en Christ ou non. Pas de troisième option, pas de salut par d'autres moyens.",th:"Christ seul"},
+  {d:"Jean 3:36",t:"Celui qui croit au Fils a la vie éternelle ; celui qui ne se laisse pas persuader par le Fils ne verra point la vie.",e:"La vie éternelle est présente pour celui qui croit. Elle n'est pas une espérance lointaine mais une possession actuelle en Christ.",th:"Vie éternelle"},
+  {d:"Jean 4:23-24",t:"Les vrais adorateurs adoreront le Père en esprit et en vérité ; car ce sont là les adorateurs que le Père demande.",e:"L'adoration véritable n'est pas liée à un lieu mais à l'Esprit et à la vérité. Dieu rejette toute adoration idolâtre, même sincère.",th:"Adoration en esprit"},
+  {d:"Jean 5:24",t:"Celui qui écoute ma parole, et qui croit à celui qui m'a envoyé, a la vie éternelle et ne vient point en jugement.",e:"Promesse absolue : celui qui croit ne vient JAMAIS en jugement pour condamnation. Le salut est éternellement sûr en Christ.",th:"Sécurité éternelle"},
+  {d:"Jean 6:37",t:"Tous ceux que le Père me donne viendront à moi, et je ne mettrai pas dehors celui qui vient à moi.",e:"Double garantie : le Père donne, le Fils accueille. Personne ne peut être mis dehors une fois venu à Christ.",th:"Suffisance de Christ"},
+  {d:"Jean 6:40",t:"La volonté de mon Père, c'est que quiconque voit le Fils et croit en lui ait la vie éternelle.",e:"La volonté de Dieu est simple : voir le Fils et croire. Rien d'autre n'est demandé.",th:"Foi seule"},
+  {d:"Jean 6:47",t:"En vérité, en vérité, je vous le dis, celui qui croit en moi a la vie éternelle.",e:"Répétition solennelle : la vie éternelle est une possession présente pour le croyant, pas une récompense future.",th:"Vie éternelle"},
+  {d:"Jean 8:12",t:"Je suis la lumière du monde ; celui qui me suit ne marchera pas dans les ténèbres.",e:"Christ est LA lumière, pas une lumière parmi d'autres. Le suivre, c'est marcher dans la clarté de la vérité.",th:"Suffisance de Christ"},
+  {d:"Jean 8:32",t:"Vous connaîtrez la vérité, et la vérité vous affranchira.",e:"La vérité n'est pas un concept mais une personne : Christ (Jean 14:6). C'est en Lui que se trouve la vraie liberté.",th:"Liberté en Christ"},
+  {d:"Jean 8:34-36",t:"Quiconque se livre au péché en est esclave... Si donc le Fils vous affranchit, vous serez réellement libres.",e:"L'esclavage du péché ne peut être brisé que par le Fils. Aucune réforme morale, aucune religion ne peut libérer — seul Christ le peut.",th:"Liberté en Christ"},
+  {d:"Jean 10:9",t:"Je suis la porte. Si quelqu'un entre par moi, il sera sauvé.",e:"Christ est LA porte, unique. Nul autre accès au salut. Toute autre voie est une illusion.",th:"Christ seul"},
+  {d:"Jean 10:10",t:"Moi, je suis venu pour que les brebis aient la vie, et qu'elles soient dans l'abondance.",e:"Christ donne la vie en abondance — pas une vie améliorée, mais la vie divine elle-même.",th:"Suffisance de Christ"},
+  {d:"Jean 10:28",t:"Je leur donne la vie éternelle ; elles ne périront jamais, et personne ne les ravira de ma main.",e:"Sécurité éternelle : ni nous, ni le diable, ni personne ne peut nous arracher de la main de Christ.",th:"Sécurité éternelle"},
+  {d:"Jean 11:25-26",t:"Je suis la résurrection et la vie. Celui qui croit en moi vivra, quand même il serait mort.",e:"Christ est la résurrection et la vie. La mort physique n'est pas la fin pour le croyant.",th:"Victoire sur la mort"},
+  {d:"Jean 14:6",t:"Je suis le chemin, la vérité, et la vie. Nul ne vient au Père que par moi.",e:"Déclaration exclusive et absolue. Trois affirmations, une seule conclusion : Christ est l'unique médiateur.",th:"Christ seul"},
+  {d:"Jean 14:13-14",t:"Et tout ce que vous demanderez en mon nom, je le ferai, afin que le Père soit glorifié dans le Fils.",e:"La prière efficace se fait au nom de Christ, non en notre nom. C'est par Lui que nous avons accès au Père.",th:"Médiation de Christ"},
+  {d:"Jean 14:26",t:"Le consolateur, l'Esprit-Saint... vous enseignera toutes choses.",e:"L'Esprit nous guide dans la vérité. Nous n'avons pas besoin d'autres révélations : l'Esprit nous rappelle et nous explique la Parole.",th:"Esprit-Saint"},
+  {d:"Jean 15:5",t:"Je suis le cep, vous êtes les sarments. Celui qui demeure en moi et en qui je demeure porte beaucoup de fruit.",e:"La fécondité chrétienne ne vient pas de nos efforts mais de notre union avec Christ. Hors de Lui, nous ne pouvons rien faire.",th:"Union avec Christ"},
+  {d:"Jean 16:33",t:"Prenez courage, j'ai vaincu le monde.",e:"La victoire est acquise en Christ. Nous ne combattons pas pour vaincre, mais depuis la victoire.",th:"Victoire en Christ"},
+  {d:"Jean 17:3",t:"Or, la vie éternelle, c'est qu'ils te connaissent, toi, le seul vrai Dieu, et celui que tu as envoyé, Jésus-Christ.",e:"Définition de la vie éternelle : connaître le vrai Dieu et son envoyé. Connaissance relationnelle, pas intellectuelle.",th:"Vie éternelle"},
+  {d:"Jean 19:30",t:"Quand Jésus eut pris le vinaigre, il dit : Tout est accompli. Et, baissant la tête, il rendit l'esprit.",e:"TETELESTAI — « c'est payé en plein ». La dette du péché est entièrement réglée. Rien à ajouter.",th:"Œuvre accomplie"},
+  {d:"Jean 20:31",t:"Ces choses ont été écrites afin que vous croyiez que Jésus est le Christ, et qu'en croyant vous ayez la vie en son nom.",e:"But de l'Évangile de Jean : amener à la foi en Christ pour avoir la vie.",th:"Foi seule"},
+
+  // JOUR 81-120 : Actes & Épîtres
+  {d:"Actes 2:21",t:"Quiconque invoquera le nom du Seigneur sera sauvé.",e:"Promesse universelle : le salut est accessible à tous par l'invocation du nom de Jésus.",th:"Salut universel"},
+  {d:"Actes 2:38",t:"Repentez-vous, et que chacun de vous soit baptisé au nom de Jésus-Christ, pour le pardon de vos péchés.",e:"Repentance et foi sont inséparables. Le pardon est en Christ, reçu par la repentance.",th:"Repentance"},
+  {d:"Actes 4:12",t:"Il n'y a de salut en aucun autre ; car il n'y a sous le ciel aucun autre nom qui ait été donné parmi les hommes, par lequel nous devions être sauvés.",e:"Déclaration la plus exclusive de la Bible. Aucun autre nom — Mahomet, Bouddha, Confucius, saints — ne sauve.",th:"Christ seul"},
+  {d:"Actes 10:43",t:"Tous les prophètes rendent de lui le témoignage que quiconque croit en lui reçoit par son nom le pardon des péchés.",e:"Tous les prophètes — pas quelques-uns — témoignent de Christ. Le pardon est en Lui seul.",th:"Suffisance de Christ"},
+  {d:"Actes 13:38-39",t:"C'est par lui que le pardon des péchés vous est annoncé... c'est par lui que tout croyant est justifié.",e:"La justification est en Christ seul. La loi de Moïse ne pouvait justifier personne.",th:"Justification"},
+  {d:"Actes 16:31",t:"Crois au Seigneur Jésus, et tu seras sauvé.",e:"Condition unique : croire. Rien d'autre n'est ajouté.",th:"Foi seule"},
+  {d:"Romains 1:16-17",t:"L'Évangile... est une puissance de Dieu pour le salut... le juste vivra par la foi.",e:"L'Évangile n'est pas un conseil mais une puissance. Il sauve quiconque croit.",th:"Évangile"},
+  {d:"Romains 3:10",t:"Il n'y a point de juste, pas même un seul.",e:"Diagnostic universel : personne n'est juste par soi-même. Le salut ne peut venir que de Dieu.",th:"Nature pécheresse"},
+  {d:"Romains 3:20",t:"Nul ne sera justifié devant lui par les œuvres de la loi.",e:"Affirmation catégorique : les œuvres de la loi ne justifient personne. La justification est ailleurs.",th:"Foi vs œuvres"},
+  {d:"Romains 3:23",t:"Car tous ont péché et sont privés de la gloire de Dieu.",e:"Universalité du péché. Tous ont besoin du salut — personne n'en est exempt.",th:"Nature pécheresse"},
+  {d:"Romains 3:24",t:"Et ils sont gratuitement justifiés par sa grâce, par le moyen de la rédemption qui est en Jésus-Christ.",e:"Justification gratuite, par grâce, en Christ. Trois mots qui renversent toute religion des œuvres.",th:"Grâce seule"},
+  {d:"Romains 3:28",t:"Nous pensons que l'homme est justifié par la foi, sans les œuvres de la loi.",e:"Luther a fondé la Réformation sur ce verset. La justification est par la foi seule.",th:"Foi seule"},
+  {d:"Romains 4:5",t:"Mais à celui qui ne fait point d'œuvre, mais qui croit en celui qui justifie l'impie, sa foi lui est imputée à justice.",e:"Dieu justifie l'impie qui croit. Ce n'est pas le juste qui est sauvé, mais l'impie qui croit.",th:"Justification"},
+  {d:"Romains 5:1",t:"Étant donc justifiés par la foi, nous avons la paix avec Dieu par notre Seigneur Jésus-Christ.",e:"La paix avec Dieu n'est pas obtenue par nos œuvres mais par la justification par la foi.",th:"Paix avec Dieu"},
+  {d:"Romains 5:8",t:"Mais Dieu prouve son amour envers nous, en ce que, lorsque nous étions encore des pécheurs, Christ est mort pour nous.",e:"L'amour de Dieu n'attend pas que nous soyons dignes. Il nous aime dans notre état de pécheurs.",th:"Amour de Dieu"},
+  {d:"Romains 5:18-19",t:"De même donc qu'une seule offense a amené une condamnation pour tous les hommes, de même une seule justification amène la vie pour tous les hommes.",e:"Parallèle Adam/Christ : ce que l'un a défait, l'autre l'a refait en mieux. L'œuvre de Christ est supérieure à la chute d'Adam.",th:"Suffisance de Christ"},
+  {d:"Romains 6:23",t:"Car le salaire du péché, c'est la mort ; mais le don gratuit de Dieu, c'est la vie éternelle en Jésus-Christ notre Seigneur.",e:"Contraste saisissant : salaire vs don. Le salut est un don, pas un salaire mérité.",th:"Grâce seule"},
+  {d:"Romains 8:1",t:"Il n'y a donc maintenant aucune condamnation pour ceux qui sont en Jésus-Christ.",e:"Aucune. Zéro. La condamnation est définitivement ôtée pour ceux qui sont en Christ.",th:"Sécurité en Christ"},
+  {d:"Romains 8:3-4",t:"Dieu a envoyé son propre Fils... afin que la justice de la loi fût accomplie en nous.",e:"Ce que la loi ne pouvait faire (nous justifier), Christ l'a fait. Il a accompli la justice à notre place.",th:"Suffisance de Christ"},
+  {d:"Romains 8:28-30",t:"Toutes choses concourent au bien de ceux qui aiment Dieu... ceux qu'il a connus d'avance, il les a aussi prédestinés...",e:"Chaîne d'or du salut : connus, prédestinés, appelés, justifiés, glorifiés. Tout est l'œuvre de Dieu.",th:"Souveraineté de Dieu"},
+  {d:"Romains 8:31-39",t:"Si Dieu est pour nous, qui sera contre nous ?... Rien ne pourra nous séparer de l'amour de Dieu.",e:"Hymne triomphal : rien — ni mort, ni vie, ni anges, ni démons — ne peut nous séparer de l'amour de Dieu en Christ.",th:"Sécurité éternelle"},
+  {d:"Romains 9:30-32",t:"Israël, poursuivant une loi de justice, n'y est point parvenu. Pourquoi ? Parce qu'il la recherchait par les œuvres.",e:"Erreur fatale d'Israël : chercher la justice par les œuvres. Le salut est par la foi, pas par les œuvres.",th:"Foi vs œuvres"},
+  {d:"Romains 10:4",t:"Car Christ est la fin de la loi, pour la justification de tous ceux qui croient.",e:"Christ met fin à la loi comme moyen de justification. La loi nous conduit à Christ.",th:"Suffisance de Christ"},
+  {d:"Romains 10:9-10",t:"Si tu confesses de ta bouche le Seigneur Jésus, et si tu crois dans ton cœur que Dieu l'a ressuscité des morts, tu seras sauvé.",e:"Condition du salut : confession de bouche et foi du cœur. Rien d'autre.",th:"Foi seule"},
+  {d:"Romains 10:13",t:"Quiconque invoquera le nom du Seigneur sera sauvé.",e:"Promesse universelle répétée. Le salut est accessible à tous par l'invocation du nom de Jésus.",th:"Salut universel"},
+  {d:"Romains 11:6",t:"Si c'est par grâce, ce n'est plus par les œuvres ; autrement la grâce n'est plus une grâce.",e:"Principe absolu : grâce et œuvres sont mutuellement exclusifs comme base du salut. On ne peut mélanger les deux.",th:"Grâce seule"},
+  {d:"Romains 12:1-2",t:"Je vous exhorte à offrir vos corps comme un sacrifice vivant, saint, agréable à Dieu.",e:"Réponse au salut : non des œuvres pour être sauvé, mais une vie offerte parce qu'on est sauvé.",th:"Vie consacrée"},
+  {d:"1 Corinthiens 1:18",t:"La prédication de la croix est une folie pour ceux qui périssent ; mais pour nous qui sommes sauvés elle est la puissance de Dieu.",e:"La croix divise l'humanité : folie pour les uns, puissance pour les autres.",th:"Croix de Christ"},
+  {d:"1 Corinthiens 1:30",t:"Or, c'est par lui que vous êtes en Jésus-Christ, lequel, de par Dieu, a été fait pour nous sagesse, justice, sanctification et rédemption.",e:"Christ est TOUT pour nous : sagesse, justice, sanctification, rédemption. Rien ne manque.",th:"Suffisance de Christ"},
+  {d:"1 Corinthiens 2:2",t:"Car je n'ai pas cru devoir savoir autre chose parmi vous que Jésus-Christ, et Jésus-Christ crucifié.",e:"Le cœur du message de Paul : Christ crucifié. Tout le reste en découle.",th:"Croix de Christ"},
+  {d:"1 Corinthiens 3:11",t:"Car personne ne peut poser un autre fondement que celui qui a été posé, savoir Jésus-Christ.",e:"Un seul fondement : Christ. Toute religion, toute philosophie qui s'en écarte est bâtie sur du sable.",th:"Christ seul"},
+  {d:"1 Corinthiens 10:20",t:"Ce qu'ils immolent, ils l'immolent à des démons, et non à Dieu.",e:"Derrière l'idolâtrie se cachent des démons. L'idolâtrie n'est pas une erreur innocente mais un piège spirituel.",th:"Idolâtrie"},
+  {d:"1 Corinthiens 15:3-4",t:"Christ est mort pour nos péchés... il a été enseveli, et il est ressuscité le troisième jour.",e:"Cœur de l'Évangile : mort, ensevelissement, résurrection. Trois faits historiques, trois piliers du salut.",th:"Évangile"},
+  {d:"1 Corinthiens 15:55-57",t:"O mort, où est ta victoire ?... Grâces soient rendues à Dieu qui nous donne la victoire par notre Seigneur Jésus-Christ.",e:"Triomphe sur la mort. La victoire est en Christ, non en nous.",th:"Victoire en Christ"},
+  {d:"2 Corinthiens 5:17",t:"Si quelqu'un est en Christ, il est une nouvelle créature. Les choses anciennes sont passées ; voici, toutes choses sont devenues nouvelles.",e:"La nouvelle naissance est une création nouvelle, pas une rénovation.",th:"Nouvelle naissance"},
+  {d:"2 Corinthiens 5:18-19",t:"Tout cela vient de Dieu, qui nous a réconciliés avec lui par Christ... Dieu était en Christ, réconciliant le monde avec lui-même.",e:"La réconciliation vient entièrement de Dieu, par Christ. Nous n'y contribuons en rien.",th:"Grâce seule"},
+  {d:"2 Corinthiens 5:21",t:"Celui qui n'a point connu le péché, il l'a fait devenir péché pour nous, afin que nous devenions en lui justice de Dieu.",e:"Échange merveilleux : nos péchés sur Lui, sa justice sur nous. C'est la justification.",th:"Justification"},
+  {d:"2 Corinthiens 12:9",t:"Ma grâce te suffit, car ma puissance s'accomplit dans la faiblesse.",e:"Christ suffit dans toutes nos faiblesses. Sa grâce est suffisante.",th:"Suffisance de Christ"},
+  {d:"Galates 1:6-9",t:"Je m'étonne que vous vous détourniez si promptement... Quand nous-mêmes ou un ange du ciel vous annoncerait un autre évangile, qu'il soit anathème !",e:"Avertissement solennel : tout évangile différent est maudit. Même un ange ne peut ajouter aux Écritures.",th:"Évangile unique"},
+  {d:"Galates 2:16",t:"Nous aussi, nous avons cru en Jésus-Christ, afin d'être justifiés par la foi en Christ et non par les œuvres de la loi.",e:"Paul répète la vérité fondamentale : justification par la foi, pas par les œuvres.",th:"Foi seule"},
+  {d:"Galates 2:20",t:"J'ai été crucifié avec Christ ; et si je vis, ce n'est plus moi qui vis, c'est Christ qui vit en moi.",e:"Vie chrétienne = Christ vivant en nous. Ce n'est plus nous qui vivons, c'est Lui.",th:"Union avec Christ"},
+  {d:"Galates 2:21",t:"Je ne rejette pas la grâce de Dieu ; car si la justice s'obtient par la loi, Christ est donc mort en vain.",e:"Ajouter les œuvres à la grâce, c'est déclarer la mort de Christ inutile.",th:"Grâce seule"},
+  {d:"Galates 3:10",t:"Car tous ceux qui s'attachent aux œuvres de la loi sont sous la malédiction.",e:"Compter sur les œuvres, c'est se placer sous la malédiction de la loi.",th:"Foi vs œuvres"},
+  {d:"Galates 3:11",t:"Que nul ne soit justifié devant Dieu par la loi, cela est évident, puisqu'il est dit : Le juste vivra par la foi.",e:"Deuxième citation d'Habacuc 2:4. La justification est par la foi seule.",th:"Foi seule"},
+  {d:"Galates 3:13",t:"Christ nous a rachetés de la malédiction de la loi, étant devenu malédiction pour nous.",e:"Christ a porté la malédiction que nous méritions. Nous sommes libérés de la malédiction.",th:"Suffisance de Christ"},
+  {d:"Galates 3:22",t:"L'Écriture a tout renfermé sous le péché, afin que la promesse fût donnée par la foi en Jésus-Christ.",e:"Dieu a montré que tous sont pécheurs pour que la promesse soit reçue par la foi.",th:"Foi seule"},
+  {d:"Galates 5:4",t:"Vous êtes séparés de Christ, vous tous qui cherchez la justification dans la loi ; vous êtes déchus de la grâce.",e:"Chercher la justification dans la loi, c'est perdre la grâce. Les deux sont incompatibles.",th:"Grâce seule"},
+  {d:"Galates 5:6",t:"Car, en Jésus-Christ, ni la circoncision ni l'incirconcision n'a de valeur, mais la foi qui est agissante par l'amour.",e:"Ni rites religieux ni absence de rites : seule la foi agissante par l'amour compte.",th:"Foi seule"},
+  {d:"Éphésiens 1:3",t:"Béni soit Dieu... qui nous a bénis de toutes sortes de bénédictions spirituelles dans les lieux célestes en Christ !",e:"Toutes les bénédictions sont EN CHRIST. Hors de Lui, rien.",th:"Suffisance de Christ"},
+  {d:"Éphésiens 1:7",t:"En lui nous avons la rédemption par son sang, la rémission des péchés, selon la richesse de sa grâce.",e:"Rédemption, rémission : tout est en Christ, par son sang, selon la richesse de sa grâce.",th:"Grâce seule"},
+  {d:"Éphésiens 2:1",t:"Vous étiez morts par vos offenses et par vos péchés.",e:"L'homme naturel n'est pas malade : il est MORT. Un mort ne peut se réanimer lui-même. Il faut une intervention divine.",th:"Nature pécheresse"},
+  {d:"Éphésiens 2:4-5",t:"Mais Dieu, qui est riche en miséricorde... nous a rendus à la vie avec Christ (c'est par grâce que vous êtes sauvés).",e:"Du mort à la vie : œuvre de grâce pure. Pas de mérite humain.",th:"Grâce seule"},
+  {d:"Éphésiens 2:8-9",t:"C'est par la grâce que vous êtes sauvés, par le moyen de la foi. Et cela ne vient pas de vous, c'est le don de Dieu. Ce n'est point par les œuvres.",e:"Texte fondamental du salut par grâce. Trois négations : pas de vous, pas par les œuvres, pas pour se glorifier.",th:"Grâce seule"},
+  {d:"Éphésiens 2:10",t:"Car nous sommes son ouvrage, ayant été créés en Jésus-Christ pour de bonnes œuvres.",e:"Les bonnes œuvres sont le FRUIT du salut, jamais la RACINE. Nous sommes sauvés POUR les œuvres, non PAR les œuvres.",th:"Fruit du salut"},
+  {d:"Éphésiens 3:20",t:"Or, à celui qui peut faire, par la puissance qui agit en nous, infiniment plus que tout ce que nous demandons ou pensons.",e:"Dieu fait infiniment plus que nous ne pouvons imaginer. Sa puissance est suffisante.",th:"Suffisance de Christ"},
+  {d:"Philippiens 1:6",t:"Je suis persuadé que celui qui a commencé en vous cette bonne œuvre la rendra parfaite.",e:"Dieu termine ce qu'il commence. Le salut est son œuvre du début à la fin.",th:"Souveraineté de Dieu"},
+  {d:"Philippiens 2:12-13",t:"Mettez en œuvre votre salut... car c'est Dieu qui produit en vous le vouloir et le faire.",e:"Même notre volonté et notre action viennent de Dieu. Tout est grâce.",th:"Grâce seule"},
+  {d:"Philippiens 3:7-9",t:"Je regarde toutes choses comme une perte... afin de gagner Christ et d'être trouvé en lui, non avec ma justice, mais avec celle qui s'obtient par la foi.",e:"Paul renonce à sa propre justice pour revêtir celle de Christ par la foi.",th:"Justice de Christ"},
+  {d:"Colossiens 1:13-14",t:"Il nous a délivrés de la puissance des ténèbres et nous a transportés dans le royaume du Fils de son amour, en qui nous avons la rédemption.",e:"Délivrance totale : des ténèbres au royaume. La rédemption est en Christ seul.",th:"Suffisance de Christ"},
+  {d:"Colossiens 1:19-20",t:"Car Dieu a voulu que toute plénitude habitât en lui ; il a voulu par lui réconcilier tout avec lui-même.",e:"Toute la plénitude de Dieu habite en Christ. Il est suffisant pour réconcilier.",th:"Suffisance de Christ"},
+  {d:"Colossiens 2:9-10",t:"En lui habite corporellement toute la plénitude de la divinité. Vous avez tout pleinement en lui.",e:"Vous avez TOUT PLEINEMENT en Christ. Rien à ajouter. Rien à compléter.",th:"Suffisance de Christ"},
+  {d:"Colossiens 2:13-14",t:"Il vous a donné la vie... il a effacé l'acte dont les ordonnances nous condamnaient, et il l'a détruit en le clouant sur la croix.",e:"L'acte d'accusation est cloué sur la croix. Plus de condamnation.",th:"Pardon total"},
+  {d:"Colossiens 2:16-17",t:"Que personne ne vous juge au sujet du manger ou du boire, ou des fêtes... ces choses sont l'ombre des choses à venir, mais le corps est en Christ.",e:"Les rituels, les fêtes, les règles alimentaires étaient des ombres. La réalité est en Christ.",th:"Suffisance de Christ"},
+  {d:"Colossiens 2:20-23",t:"Si vous êtes morts avec Christ... pourquoi vous impose-t-on ces préceptes : Ne prends pas, ne goûte pas, ne touche pas ?",e:"Le légalisme n'a aucune valeur contre la chair. Seule la vie en Christ transforme.",th:"Grâce vs légalisme"},
+  {d:"1 Thessaloniciens 1:9-10",t:"Vous vous êtes convertis... pour servir le Dieu vivant et vrai, et pour attendre des cieux son Fils.",e:"Conversion radicale : des idoles au Dieu vivant. L'adoration n'est due qu'à Lui.",th:"Adoration exclusive"},
+  {d:"1 Thessaloniciens 4:16-17",t:"Le Seigneur lui-même descendra du ciel... et nous serons pour toujours avec le Seigneur.",e:"Espérance du retour de Christ et de la réunion éternelle.",th:"Espérance"},
+  {d:"2 Thessaloniciens 2:13",t:"Dieu vous a choisis dès le commencement pour le salut, par la sanctification de l'Esprit et la foi en la vérité.",e:"Salut = choix de Dieu + sanctification de l'Esprit + foi en la vérité. Tout est grâce.",th:"Grâce seule"},
+  {d:"1 Timothée 1:15",t:"C'est une parole certaine... que Jésus-Christ est venu dans le monde pour sauver des pécheurs, dont je suis le premier.",e:"Paul se reconnaît premier des pécheurs. Christ est venu pour de tels cas désespérés.",th:"Grâce aux pécheurs"},
+  {d:"1 Timothée 2:5",t:"Car il y a un seul Dieu, et aussi un seul médiateur entre Dieu et les hommes, Jésus-Christ homme.",e:"Un seul médiateur : Jésus. Ni Marie, ni les saints, ni les anges ne peuvent médier.",th:"Médiation de Christ"},
+  {d:"1 Timothée 2:6",t:"Qui s'est donné lui-même en rançon pour tous.",e:"La rançon est Christ lui-même. Suffisant pour tous.",th:"Suffisance de Christ"},
+  {d:"1 Timothée 6:15-16",t:"Le seul souverain, le roi des rois... qui seul possède l'immortalité.",e:"Dieu seul est immortel par nature. L'adoration n'appartient qu'à Lui.",th:"Adoration exclusive"},
+  {d:"2 Timothée 1:9",t:"Il nous a sauvés, et nous a adressé une sainte vocation, non à cause de nos œuvres, mais selon sa propre grâce.",e:"Salut et vocation : non à cause de nos œuvres, mais selon sa grâce.",th:"Grâce seule"},
+  {d:"2 Timothée 3:15-16",t:"Les saintes lettres... peuvent te rendre sage à salut par la foi en Jésus-Christ. Toute Écriture est inspirée de Dieu.",e:"Les Écritures mènent au salut par la foi en Christ. Toute la Bible est inspirée.",th:"Autorité des Écritures"},
+  {d:"Tite 2:11-12",t:"Car la grâce de Dieu, source de salut pour tous les hommes, a été manifestée.",e:"La grâce est manifestée en Christ pour tous les hommes.",th:"Grâce seule"},
+  {d:"Tite 3:4-5",t:"Il nous a sauvés, non à cause des œuvres de justice que nous aurions faites, mais selon sa miséricorde, par le bain de la régénération.",e:"Salut non par nos œuvres de justice, mais par sa miséricorde.",th:"Grâce seule"},
+  {d:"Tite 3:7",t:"Afin que, justifiés par sa grâce, nous devenions, en espérance, héritiers de la vie éternelle.",e:"Justifiés par sa grâce, héritiers de la vie éternelle.",th:"Grâce seule"},
+  {d:"Hébreux 1:1-2",t:"Dieu... nous a parlé par le Fils, qu'il a établi héritier de toutes choses.",e:"Dieu a parlé définitivement par son Fils. Pas besoin d'autres révélations.",th:"Suffisance de Christ"},
+  {d:"Hébreux 4:12",t:"La parole de Dieu est vivante et efficace, plus tranchante qu'une épée à deux tranchants.",e:"La Parole est vivante. Elle juge les pensées du cœur.",th:"Parole de Dieu"},
+  {d:"Hébreux 4:15-16",t:"Nous n'avons pas un souverain sacrificateur qui ne puisse compatir... approchons-nous donc du trône de la grâce.",e:"Christ compatit. Nous pouvons approcher avec assurance.",th:"Suffisance de Christ"},
+  {d:"Hébreux 7:25",t:"Il peut sauver parfaitement ceux qui s'approchent de Dieu par lui, vivant toujours pour intercéder en leur faveur.",e:"Christ sauve PARFAITEMENT. Son intercession est permanente.",th:"Suffisance de Christ"},
+  {d:"Hébreux 9:12",t:"Il est entré une fois pour toutes dans le lieu très saint... ayant obtenu une rédemption éternelle.",e:"Une fois pour toutes. Pas besoin de répétition. La rédemption est éternelle.",th:"Œuvre accomplie"},
+  {d:"Hébreux 9:22",t:"Sans effusion de sang il n'y a pas de pardon.",e:"Le pardon requiert le sang. Christ a versé le sien.",th:"Salut par le sang"},
+  {d:"Hébreux 9:26",t:"Maintenant, à la fin des siècles, Christ a paru une seule fois pour s'offrir lui-même.",e:"Une seule offrande. Suffisante pour toujours.",th:"Suffisance de Christ"},
+  {d:"Hébreux 10:4",t:"Car il est impossible que le sang des taureaux et des boucs ôte les péchés.",e:"Les sacrifices animaux étaient inefficaces. Seul le sang de Christ ôte les péchés.",th:"Suffisance de Christ"},
+  {d:"Hébreux 10:10",t:"C'est par cette volonté que nous sommes sanctifiés, par l'offrande du corps de Jésus-Christ, une fois pour toutes.",e:"Sanctifiés par l'offrande unique de Christ.",th:"Œuvre accomplie"},
+  {d:"Hébreux 10:12",t:"Christ... a offert un seul sacrifice pour les péchés, et s'est assis à la droite de Dieu.",e:"Il s'est ASSIS : l'œuvre est terminée. Pas debout, travaillant encore.",th:"Œuvre accomplie"},
+  {d:"Hébreux 10:14",t:"Car par une seule offrande il a amené à la perfection pour toujours ceux qui sont sanctifiés.",e:"Perfection pour toujours par une seule offrande.",th:"Suffisance de Christ"},
+  {d:"Hébreux 10:18",t:"Or, là où il y a pardon des péchés, il n'y a plus d'offrande pour le péché.",e:"Pardon complet = fin des offrandes. Christ a tout accompli.",th:"Œuvre accomplie"},
+  {d:"Hébreux 10:19-22",t:"Ayant ainsi une pleine liberté d'accès... approchons-nous avec un cœur sincère.",e:"Libre accès au Père par le sang de Jésus.",th:"Accès au Père"},
+  {d:"Hébreux 11:6",t:"Or sans la foi il est impossible de lui être agréable ; car il faut que celui qui s'approche de Dieu croie que Dieu existe.",e:"Sans foi, impossible de plaire à Dieu. La foi est indispensable.",th:"Foi seule"},
+  {d:"Hébreux 12:2",t:"Regardant à Jésus, le fondateur et le consommateur de la foi.",e:"Jésus est le fondateur ET le consommateur. Il commence et il termine.",th:"Suffisance de Christ"},
+  {d:"Hébreux 13:8",t:"Jésus-Christ est le même hier, aujourd'hui, et éternellement.",e:"Christ ne change pas. Son salut est éternel.",th:"Suffisance de Christ"},
+  {d:"Jacques 2:10",t:"Car quiconque observe toute la loi, mais pèche contre un seul commandement, devient coupable de tous.",e:"Un seul péché rend coupable de tout. Personne ne peut se justifier par la loi.",th:"Nature pécheresse"},
+  {d:"Jacques 2:26",t:"La foi sans les œuvres est morte.",e:"La vraie foi produit des œuvres. Mais les œuvres ne produisent pas la foi salvatrice.",th:"Foi vivante"},
+  {d:"1 Pierre 1:18-19",t:"Vous savez que ce n'est pas par des choses périssables... que vous avez été rachetés, mais par le sang précieux de Christ.",e:"Rédemption par le sang précieux, non par des choses périssables.",th:"Salut par le sang"},
+  {d:"1 Pierre 2:24",t:"Lui qui a porté lui-même nos péchés en son corps sur le bois, afin que, morts aux péchés, nous vivions pour la justice.",e:"Christ a porté nos péchés sur la croix.",th:"Suffisance de Christ"},
+  {d:"1 Pierre 3:18",t:"Christ aussi a souffert une fois pour les péchés, lui juste pour des injustes, afin de nous amener à Dieu.",e:"Le juste pour les injustes. Substitution parfaite.",th:"Suffisance de Christ"},
+  {d:"2 Pierre 3:9",t:"Le Seigneur ne tarde pas... il est patient envers vous, ne voulant pas qu'aucun périsse.",e:"Dieu est patient, voulant que tous soient sauvés.",th:"Grâce universelle"},
+  {d:"1 Jean 1:7",t:"Le sang de Jésus son Fils nous purifie de tout péché.",e:"Le sang de Christ purifie de TOUT péché.",th:"Salut par le sang"},
+  {d:"1 Jean 1:9",t:"Si nous confessons nos péchés, il est fidèle et juste pour nous les pardonner.",e:"Confession et pardon. Dieu est fidèle à sa promesse.",th:"Pardon"},
+  {d:"1 Jean 2:1-2",t:"Si quelqu'un a péché, nous avons un avocat auprès du Père, Jésus-Christ le juste. Il est lui-même une victime expiatoire.",e:"Christ est notre avocat. Il plaide notre cause par son sacrifice.",th:"Médiation de Christ"},
+  {d:"1 Jean 2:2",t:"Il est lui-même une victime expiatoire pour nos péchés, non seulement pour les nôtres, mais aussi pour ceux du monde entier.",e:"Expiation suffisante pour le monde entier.",th:"Suffisance de Christ"},
+  {d:"1 Jean 4:9-10",t:"L'amour de Dieu s'est manifesté envers nous en ce que Dieu a envoyé son Fils unique dans le monde, afin que nous vivions par lui.",e:"L'amour de Dieu se manifeste dans l'envoi de son Fils.",th:"Amour de Dieu"},
+  {d:"1 Jean 4:14",t:"Le Père a envoyé le Fils comme sauveur du monde.",e:"Christ est le Sauveur du monde.",th:"Suffisance de Christ"},
+  {d:"1 Jean 5:11-12",t:"Celui qui a le Fils a la vie ; celui qui n'a pas le Fils de Dieu n'a pas la vie.",e:"Alternative absolue : avoir le Fils = avoir la vie. Pas de troisième option.",th:"Christ seul"},
+  {d:"2 Jean 1:9",t:"Quiconque va plus loin et ne demeure pas dans la doctrine de Christ n'a point Dieu.",e:"Avertissement : ne pas demeurer dans la doctrine de Christ = ne pas avoir Dieu.",th:"Doctrine de Christ"},
+  {d:"Jude 1:24-25",t:"À celui qui peut vous préserver de toute chute... soit gloire, majesté, force et puissance !",e:"Dieu peut nous préserver. À Lui seul la gloire.",th:"Adoration exclusive"},
+  {d:"Apocalypse 1:5-6",t:"À celui qui nous aime, qui nous a délivrés de nos péchés par son sang... à lui soient la gloire et la puissance !",e:"Délivrés par son sang. À Lui la gloire.",th:"Adoration exclusive"},
+  {d:"Apocalypse 4:11",t:"Tu es digne, notre Seigneur et notre Dieu, de recevoir la gloire et l'honneur et la puissance.",e:"Dieu seul est digne de gloire.",th:"Adoration exclusive"},
+  {d:"Apocalypse 5:9",t:"Tu es digne de prendre le livre... car tu as été immolé, et tu as racheté pour Dieu par ton sang des gens de toute tribu.",e:"Christ est digne car il a racheté par son sang.",th:"Suffisance de Christ"},
+  {d:"Apocalypse 5:12",t:"L'agneau qui a été immolé est digne de recevoir la puissance, la richesse, la sagesse, la force.",e:"L'Agneau immolé est digne de toute adoration.",th:"Adoration de l'Agneau"},
+  {d:"Apocalypse 5:13",t:"À celui qui est assis sur le trône, et à l'agneau, soient la louange et l'honneur et la gloire et la force !",e:"Adoration du Père et de l'Agneau.",th:"Adoration trinitaire"},
+  {d:"Apocalypse 7:14",t:"Ils ont lavé leurs robes, et ils les ont blanchies dans le sang de l'agneau.",e:"Robes blanchies par le sang de l'Agneau.",th:"Salut par le sang"},
+  {d:"Apocalypse 12:11",t:"Ils l'ont vaincu par le sang de l'agneau et par la parole de leur témoignage.",e:"Victoire par le sang de l'Agneau.",th:"Victoire en Christ"},
+  {d:"Apocalypse 14:7",t:"Craignez Dieu, et donnez-lui gloire... adorez celui qui a fait le ciel, et la terre, et la mer.",e:"Appel à adorer le Créateur seul.",th:"Adoration exclusive"},
+  {d:"Apocalypse 19:10",t:"Garde-toi de faire cela ! Je suis compagnon de service... Adore Dieu.",e:"L'ange refuse l'adoration. Seul Dieu doit être adoré.",th:"Adoration exclusive"},
+  {d:"Apocalypse 21:4",t:"Il essuiera toute larme de leurs yeux, et la mort ne sera plus.",e:"Promesse finale : plus de larmes, plus de mort.",th:"Espérance éternelle"},
+  {d:"Apocalypse 21:5",t:"Voici, je fais toutes choses nouvelles.",e:"Christ fait toutes choses nouvelles.",th:"Nouvelle création"},
+  {d:"Apocalypse 21:6",t:"C'est fait ! Je suis l'alpha et l'oméga, le commencement et la fin.",e:"Christ est l'Alpha et l'Oméga. Tout est en Lui.",th:"Suffisance de Christ"},
+  {d:"Apocalypse 22:13",t:"Je suis l'alpha et l'oméga, le premier et le dernier, le commencement et la fin.",e:"Christ est tout en tous.",th:"Suffisance de Christ"},
+  {d:"Apocalypse 22:17",t:"Que celui qui a soif vienne ; que celui qui veut, prenne de l'eau de la vie, gratuitement.",e:"Invitation finale : gratuitement. Le salut est un don.",th:"Grâce gratuite"},
+  {d:"Apocalypse 22:20",t:"Celui qui rend témoignage de ces choses dit : Oui, je viens bientôt. Amen ! Viens, Seigneur Jésus !",e:"Dernier cri de l'Église : Viens, Seigneur Jésus.",th:"Espérance"},
+  {d:"Apocalypse 22:21",t:"Que la grâce du Seigneur Jésus soit avec tous ! Amen.",e:"Dernier mot de la Bible : la grâce. Tout commence et finit par la grâce.",th:"Grâce seule"},
+
+  // Versets supplémentaires pour compléter 365
+  {d:"Psaume 2:7",t:"Tu es mon fils ! Moi, aujourd'hui, je t'ai engendré.",e:"Prophétie de la filiation divine du Messie, accomplie en Jésus (Actes 13:33).",th:"Prophétie — Christ"},
+  {d:"Psaume 16:10",t:"Car tu n'abandonneras pas mon âme dans le séjour des morts, et tu ne permettras pas que ton Saint voie la corruption.",e:"Prophétie de la résurrection, citée par Pierre en Actes 2:27.",th:"Prophétie — résurrection"},
+  {d:"Psaume 22:1",t:"Mon Dieu ! mon Dieu ! pourquoi m'as-tu abandonné ?",e:"Paroles de Christ sur la croix (Matthieu 27:46). Psaume messianique détaillé.",th:"Prophétie — crucifixion"},
+  {d:"Psaume 22:16-18",t:"Ils m'ont percé les mains et les pieds... ils se partagent mes vêtements.",e:"Description précise de la crucifixion mille ans avant son invention.",th:"Prophétie — crucifixion"},
+  {d:"Psaume 110:1",t:"L'Éternel a dit à mon Seigneur : Assieds-toi à ma droite.",e:"Cité plus que tout autre AT. Christ est assis à la droite du Père.",th:"Prophétie — Christ"},
+  {d:"Psaume 110:4",t:"Tu es sacrificateur pour toujours, selon l'ordre de Melchisédek.",e:"Christ est sacrificateur éternel, accompli en Hébreux.",th:"Prophétie — Christ"},
+  {d:"Ésaïe 7:14",t:"La jeune fille deviendra enceinte, elle enfantera un fils, et elle lui donnera le nom d'Emmanuel.",e:"Prophétie de la naissance virginale, accomplie en Matthieu 1:23.",th:"Prophétie — naissance virginale"},
+  {d:"Ésaïe 11:1",t:"Il sortira un rejeton du tronc d'Isaï, et un rejeton naîtra de ses racines.",e:"Prophétie de la lignée davidique du Messie.",th:"Prophétie — Christ"},
+  {d:"Ésaïe 42:1",t:"Voici mon serviteur, que je soutiendrai... J'ai mis mon esprit sur lui.",e:"Premier chant du Serviteur, accompli en Christ au baptême.",th:"Prophétie — Christ"},
+  {d:"Ésaïe 49:6",t:"Je t'établirai pour être la lumière des nations, pour porter mon salut jusqu'aux extrémités de la terre.",e:"Mission universelle du Serviteur, accomplie en Christ et en l'Église.",th:"Prophétie — Christ"},
+  {d:"Ésaïe 50:6",t:"J'ai présenté mon dos à ceux qui me frappaient, et mes joues à ceux qui m'arrachaient la barbe.",e:"Prophétie des souffrances du Messie.",th:"Prophétie — Passion"},
+  {d:"Ésaïe 52:13-14",t:"Mon serviteur prospérera... son aspect était tellement dégradé.",e:"Quatrième chant du Serviteur : humiliation et glorification.",th:"Prophétie — Christ"},
+  {d:"Ésaïe 61:1-2",t:"L'Esprit du Seigneur est sur moi, car l'Éternel m'a oint pour annoncer de bonnes nouvelles.",e:"Jésus l'applique à lui-même en Luc 4:18-21.",th:"Prophétie — Christ"},
+  {d:"Michée 5:1",t:"Et toi, Bethléhem Éphrata... de toi sortira pour moi celui qui dominera sur Israël.",e:"Prophétie du lieu de naissance du Messie, accomplie en Matthieu 2:6.",th:"Prophétie — naissance"},
+  {d:"Zacharie 6:12",t:"Voici un homme, dont le nom est Germe... il bâtira le temple de l'Éternel.",e:"Christ, le Germe, bâtit le temple spirituel qu'est l'Église.",th:"Prophétie — Christ"},
+  {d:"Malachie 3:6",t:"Car moi, l'Éternel, je ne change pas.",e:"L'immutabilité de Dieu est le fondement de nos espérances.",th:"Caractère de Dieu"},
+  {d:"Matthieu 5:17",t:"Ne croyez pas que je sois venu pour abolir la loi ou les prophètes ; je suis venu non pour abolir, mais pour accomplir.",e:"Christ accomplit toute l'Écriture.",th:"Suffisance de Christ"},
+  {d:"Matthieu 6:33",t:"Cherchez premièrement le royaume et la justice de Dieu ; et toutes ces choses vous seront données par-dessus.",e:"Priorité du royaume. Christ est notre justice.",th:"Royaume de Dieu"},
+  {d:"Matthieu 7:13-14",t:"Entrez par la porte étroite. Car large est la porte, spacieux le chemin qui mènent à la perdition.",e:"Deux chemins, deux destinations. Christ est la porte étroite.",th:"Christ seul"},
+  {d:"Matthieu 11:25",t:"Je te loue, Père... d'avoir caché ces choses aux sages et aux intelligents, et de les avoir révélées aux petits enfants.",e:"Le salut est révélé aux humbles, caché aux orgueilleux.",th:"Grâce aux humbles"},
+  {d:"Matthieu 12:18-21",t:"Voici mon serviteur que j'ai choisi... il annoncera le jugement aux nations.",e:"Citation d'Ésaïe 42, appliquée à Christ.",th:"Prophétie — Christ"},
+  {d:"Matthieu 21:42",t:"N'avez-vous jamais lu dans les Écritures : La pierre qu'ont rejetée ceux qui bâtissaient est devenue la principale de l'angle.",e:"Citation du Psaume 118. Christ, pierre rejetée, devient la pierre angulaire.",th:"Prophétie — Christ"},
+  {d:"Matthieu 22:43-45",t:"Comment donc David, par l'Esprit, l'appelle-t-il Seigneur ?",e:"Jésus démontre que le Messie est plus que fils de David : il est Seigneur.",th:"Divinité de Christ"},
+  {d:"Marc 2:10",t:"Mais afin que vous sachiez que le Fils de l'homme a sur la terre le pouvoir de pardonner les péchés.",e:"Christ a le pouvoir de pardonner — pouvoir divin.",th:"Divinité de Christ"},
+  {d:"Marc 10:27",t:"Cela est impossible aux hommes, mais non à Dieu : car tout est possible à Dieu.",e:"Le salut est impossible humainement, possible divinement.",th:"Grâce seule"},
+  {d:"Luc 1:47",t:"Et mon esprit se réjouit en Dieu, mon Sauveur.",e:"Marie reconnaît Dieu comme son Sauveur.",th:"Salut en Dieu"},
+  {d:"Luc 2:29-32",t:"Maintenant, Seigneur, tu laisses ton serviteur aller en paix... car mes yeux ont vu ton salut.",e:"Syméon reconnaît en Jésus le salut préparé pour tous.",th:"Suffisance de Christ"},
+  {d:"Luc 5:31-32",t:"Ce ne sont pas ceux qui se portent bien qui ont besoin de médecin, mais les malades.",e:"Christ est venu pour les pécheurs.",th:"Grâce aux pécheurs"},
+  {d:"Luc 7:22",t:"Allez rapporter à Jean ce que vous avez vu et entendu : les aveugles voient, les boiteux marchent.",e:"Jésus accomplit les prophéties d'Ésaïe 35 et 61.",th:"Prophétie — Christ"},
+  {d:"Luc 22:20",t:"Cette coupe est la nouvelle alliance en mon sang, qui est répandu pour vous.",e:"Nouvelle alliance dans le sang de Christ.",th:"Nouvelle alliance"},
+  {d:"Luc 24:27",t:"Et, commençant par Moïse et par tous les prophètes, il leur expliqua dans toutes les Écritures ce qui le concernait.",e:"Toute l'Écriture parle de Christ.",th:"Suffisance de Christ"},
+  {d:"Luc 24:44",t:"Il faut que s'accomplisse tout ce qui est écrit de moi dans la loi de Moïse, les prophètes et les psaumes.",e:"Christ accomplit toute l'Écriture.",th:"Prophétie — Christ"},
+  {d:"Jean 1:14",t:"Et la parole a été faite chair, et elle a habité parmi nous.",e:"L'Éternel Parole devient chair. Mystère de l'incarnation.",th:"Incarnation"},
+  {d:"Jean 3:17",t:"Dieu n'a pas envoyé son Fils dans le monde pour qu'il juge le monde, mais pour que le monde soit sauvé par lui.",e:"But de la venue de Christ : sauver, non condamner.",th:"Amour de Dieu"},
+  {d:"Jean 4:42",t:"Nous savons que c'est véritablement lui qui est le sauveur du monde.",e:"Confession des Samaritains.",th:"Suffisance de Christ"},
+  {d:"Jean 5:39",t:"Vous sondez les Écritures... ce sont elles qui rendent témoignage de moi.",e:"Les Écritures témoignent de Christ.",th:"Autorité des Écritures"},
+  {d:"Jean 6:29",t:"L'œuvre de Dieu, c'est que vous croyiez en celui qu'il a envoyé.",e:"L'unique œuvre requise : croire.",th:"Foi seule"},
+  {d:"Jean 6:51",t:"Je suis le pain vivant qui est descendu du ciel. Si quelqu'un mange de ce pain, il vivra éternellement.",e:"Christ est le pain de vie.",th:"Suffisance de Christ"},
+  {d:"Jean 8:24",t:"Si vous ne croyez pas ce que je suis, vous mourrez dans vos péchés.",e:"Avertissement solennel : ne pas croire = mourir dans ses péchés.",th:"Foi seule"},
+  {d:"Jean 10:11",t:"Je suis le bon berger. Le bon berger donne sa vie pour ses brebis.",e:"Christ donne sa vie pour ses brebis.",th:"Suffisance de Christ"},
+  {d:"Jean 12:32",t:"Et moi, quand j'aurai été élevé de la terre, j'attirerai tous les hommes à moi.",e:"La croix attire les hommes à Christ.",th:"Croix de Christ"},
+  {d:"Jean 13:34-35",t:"Je vous donne un commandement nouveau : Aimez-vous les uns les autres.",e:"Commandement nouveau de l'amour fraternel.",th:"Amour fraternel"},
+  {d:"Jean 14:1",t:"Que votre cœur ne se trouble point. Croyez en Dieu, et croyez en moi.",e:"Appel à la foi en Christ pour la paix du cœur.",th:"Paix en Christ"},
+  {d:"Jean 16:8-11",t:"Et quand il sera venu, il convaincra le monde en ce qui concerne le péché, la justice, et le jugement.",e:"L'Esprit convainc de péché, de justice, de jugement.",th:"Esprit-Saint"},
+  {d:"Jean 17:17",t:"Sanctifie-les par ta vérité : ta parole est la vérité.",e:"La Parole sanctifie.",th:"Parole de Dieu"},
+  {d:"Jean 20:28-29",t:"Thomas lui répondit : Mon Seigneur et mon Dieu ! Jésus lui dit : Parce que tu m'as vu, tu as cru.",e:"Confession de Thomas : Jésus est Dieu.",th:"Divinité de Christ"},
+  {d:"Actes 1:8",t:"Vous recevrez une puissance, le Saint-Esprit survenant sur vous, et vous serez mes témoins.",e:"Promesse de la puissance de l'Esprit pour témoigner.",th:"Esprit-Saint"},
+  {d:"Actes 3:18-19",t:"Dieu a accompli ainsi ce qu'il avait annoncé d'avance par la bouche de tous ses prophètes, que Christ devait souffrir.",e:"Les souffrances du Christ étaient prophétisées.",th:"Prophétie — Christ"},
+  {d:"Actes 5:31",t:"C'est lui que Dieu a élevé par sa droite comme prince et sauveur.",e:"Christ est Prince et Sauveur.",th:"Suffisance de Christ"},
+  {d:"Actes 8:32-35",t:"Il a été mené comme une brebis à la boucherie... Philippe lui annonça Jésus.",e:"Ésaïe 53 appliqué à Christ.",th:"Prophétie — Christ"},
+  {d:"Actes 15:11",t:"Mais c'est par la grâce du Seigneur Jésus que nous croyons être sauvés, de la même manière qu'eux.",e:"Salut par la grâce, pour tous.",th:"Grâce seule"},
+  {d:"Actes 17:30-31",t:"Dieu, sans tenir compte des temps d'ignorance, annonce maintenant à tous les hommes, en tous lieux, qu'ils aient à se repentir.",e:"Appel universel à la repentance.",th:"Repentance"},
+  {d:"Actes 20:24",t:"Mais je ne tiens pas à ma vie... pourvu que j'accomplisse ma course avec joie.",e:"Paul court pour Christ.",th:"Discipulat"},
+  {d:"Actes 26:18",t:"Pour leur ouvrir les yeux, afin qu'ils se convertissent des ténèbres à la lumière.",e:"Mission de Paul : ouvrir les yeux.",th:"Conversion"},
+  {d:"Romains 2:4",t:"Méprises-tu les richesses de sa bonté, de sa patience et de sa longanimité ?",e:"La bonté de Dieu pousse à la repentance.",th:"Grâce"},
+  {d:"Romains 4:25",t:"Lui, qui a été livré pour nos offenses, et est ressuscité pour notre justification.",e:"Mort et résurrection : deux aspects du salut.",th:"Justification"},
+  {d:"Romains 5:10",t:"Car si, lorsque nous étions ennemis, nous avons été réconciliés avec Dieu par la mort de son Fils.",e:"Réconciliation par la mort de Christ.",th:"Réconciliation"},
+  {d:"Romains 5:20-21",t:"Or, la loi est intervenue pour que l'offense abondât, mais là où le péché a abondé, la grâce a surabondé.",e:"La grâce surabonde là où le péché abonde.",th:"Grâce seule"},
+  {d:"Romains 7:24-25",t:"Misérable que je suis ! Qui me délivrera du corps de cette mort ?... Grâces soient rendues à Dieu par Jésus-Christ !",e:"Délivrance en Christ seul.",th:"Suffisance de Christ"},
+  {d:"Romains 10:17",t:"Ainsi la foi vient de ce qu'on entend, et ce qu'on entend vient de la parole de Christ.",e:"La foi naît de la Parole.",th:"Parole de Dieu"},
+  {d:"1 Corinthiens 1:23-24",t:"Nous, nous prêchons Christ crucifié ; scandale pour les Juifs, folie pour les païens.",e:"Christ crucifié : cœur de la prédication.",th:"Croix de Christ"},
+  {d:"1 Corinthiens 2:12",t:"Et nous, nous n'avons pas reçu l'esprit du monde, mais l'Esprit qui vient de Dieu.",e:"L'Esprit de Dieu nous fait connaître les dons de Dieu.",th:"Esprit-Saint"},
+  {d:"1 Corinthiens 6:11",t:"Mais vous avez été lavés, mais vous avez été sanctifiés, mais vous avez été justifiés au nom du Seigneur Jésus.",e:"Lavage, sanctification, justification : en Christ.",th:"Salut complet"},
+  {d:"1 Corinthiens 15:22",t:"Car de même que tous meurent en Adam, de même aussi tous revivront en Christ.",e:"Parallèle Adam/Christ.",th:"Suffisance de Christ"},
+  {d:"2 Corinthiens 4:6",t:"Dieu, qui a dit : La lumière brillera du sein des ténèbres, a fait briller la lumière dans nos cœurs.",e:"Lumière de la connaissance de Dieu en Christ.",th:"Révélation"},
+  {d:"2 Corinthiens 5:14-15",t:"L'amour de Christ nous presse... afin que ceux qui vivent ne vivent plus pour eux-mêmes.",e:"L'amour de Christ motive notre vie.",th:"Amour de Christ"},
+  {d:"Galates 3:28",t:"Il n'y a plus ni Juif ni Grec... car tous vous êtes un en Jésus-Christ.",e:"Unité en Christ.",th:"Unité en Christ"},
+  {d:"Galates 4:4-5",t:"Mais, quand les temps ont été accomplis, Dieu a envoyé son Fils, né d'une femme, né sous la loi, afin de racheter ceux qui étaient sous la loi.",e:"Envoi du Fils pour racheter.",th:"Rédemption"},
+  {d:"Galates 5:22-23",t:"Le fruit de l'Esprit, c'est l'amour, la joie, la paix, la patience, la bonté, la fidélité, la douceur, la tempérance.",e:"Fruit de l'Esprit : résultat de la vie en Christ.",th:"Esprit-Saint"},
+  {d:"Éphésiens 1:4",t:"En lui Dieu nous a élus dès avant la fondation du monde.",e:"Élection en Christ.",th:"Souveraineté de Dieu"},
+  {d:"Éphésiens 2:13",t:"Mais maintenant, en Jésus-Christ, vous qui étiez jadis éloignés, vous avez été rapprochés par le sang de Christ.",e:"Rapprochés par le sang.",th:"Salut par le sang"},
+  {d:"Éphésiens 4:4-6",t:"Il y a un seul corps et un seul Esprit... un seul Seigneur, une seule foi, un seul baptême.",e:"Unité de l'Église.",th:"Unité en Christ"},
+  {d:"Philippiens 2:9-11",t:"C'est aussi pour cela que Dieu l'a souverainement élevé, et lui a donné le nom qui est au-dessus de tout nom.",e:"Toute langue confessera que Jésus est Seigneur.",th:"Seigneurie de Christ"},
+  {d:"Philippiens 3:20-21",t:"Notre cité à nous est dans les cieux, d'où nous attendons aussi un Sauveur, le Seigneur Jésus-Christ.",e:"Notre citoyenneté est céleste.",th:"Espérance"},
+  {d:"Colossiens 1:15-17",t:"Il est l'image du Dieu invisible, le premier-né de toute la création. Car en lui ont été créées toutes choses.",e:"Christ est Créateur et Sustenteur.",th:"Divinité de Christ"},
+  {d:"Colossiens 3:1-3",t:"Si donc vous êtes ressuscités avec Christ, cherchez les choses d'en haut.",e:"Vie ressuscitée avec Christ.",th:"Union avec Christ"},
+  {d:"1 Thessaloniciens 5:9-10",t:"Dieu ne nous a pas destinés à la colère, mais à la possession du salut par notre Seigneur Jésus-Christ.",e:"Destinés au salut, non à la colère.",th:"Salut en Christ"},
+  {d:"2 Timothée 2:13",t:"Si nous sommes infidèles, lui demeure fidèle, car il ne peut se renier lui-même.",e:"Fidélité de Christ malgré notre infidélité.",th:"Fidélité de Dieu"},
+  {d:"2 Timothée 4:8",t:"Il me reste la couronne de justice, que le Seigneur... me donnera dans ce jour-là.",e:"Couronne de justice pour les fidèles.",th:"Espérance"},
+  {d:"Hébreux 2:9",t:"Nous voyons Jésus... couronné de gloire et d'honneur, à cause de la mort qu'il a soufferte.",e:"Jésus couronné après la souffrance.",th:"Glorification de Christ"},
+  {d:"Hébreux 8:6",t:"Il est le médiateur d'une alliance plus excellente.",e:"Nouvelle alliance supérieure.",th:"Nouvelle alliance"},
+  {d:"Hébreux 9:15",t:"Il est le médiateur d'une nouvelle alliance.",e:"Christ médiateur de la nouvelle alliance.",th:"Nouvelle alliance"},
+  {d:"Hébreux 11:1",t:"Or la foi est une ferme assurance des choses qu'on espère, une démonstration de celles qu'on ne voit pas.",e:"Définition de la foi.",th:"Foi"},
+  {d:"Jacques 1:17",t:"Toute grâce excellente et tout don parfait viennent d'en haut, du Père des lumières.",e:"Toute grâce vient de Dieu.",th:"Grâce seule"},
+  {d:"1 Pierre 1:3-4",t:"Béni soit Dieu... qui nous a régénérés pour une espérance vivante, par la résurrection de Jésus-Christ.",e:"Régénérés pour une espérance vivante.",th:"Espérance"},
+  {d:"1 Pierre 2:6",t:"Voici, je mets en Sion une pierre angulaire, précieuse, et celui qui croit en lui ne sera point confus.",e:"Christ, pierre angulaire.",th:"Christ seul"},
+  {d:"1 Pierre 3:15",t:"Sanctifiez dans vos cœurs Christ le Seigneur.",e:"Christ est Seigneur dans nos cœurs.",th:"Seigneurie de Christ"},
+  {d:"2 Pierre 1:3",t:"Sa divine puissance a donné tout ce qui contribue à la vie et à la piété.",e:"Tout est donné en Christ pour la vie et la piété.",th:"Suffisance de Christ"},
+  {d:"2 Pierre 1:4",t:"Lesquelles nous assurent de sa part les choses précieuses et très grandes qui nous sont promises.",e:"Promesses précieuses en Christ.",th:"Promesses de Dieu"},
+  {d:"1 Jean 3:1-2",t:"Voyez quel amour le Père nous a témoigné, pour que nous soyons appelés enfants de Dieu.",e:"Amour du Père : enfants de Dieu.",th:"Amour de Dieu"},
+  {d:"1 Jean 4:19",t:"Nous l'aimons, parce qu'il nous a aimés le premier.",e:"Notre amour est réponse à son amour.",th:"Amour de Dieu"},
+  {d:"1 Jean 5:13",t:"Je vous ai écrit ces choses, afin que vous sachiez que vous avez la vie éternelle.",e:"Certitude du salut.",th:"Sécurité éternelle"},
+  {d:"Apocalypse 1:8",t:"Je suis l'alpha et l'oméga, dit le Seigneur Dieu, celui qui est, qui était, et qui vient.",e:"Christ est l'Alpha et l'Oméga.",th:"Divinité de Christ"},
+  {d:"Apocalypse 2:10",t:"Sois fidèle jusqu'à la mort, et je te donnerai la couronne de vie.",e:"Fidélité jusqu'à la mort.",th:"Fidélité"},
+  {d:"Apocalypse 3:20",t:"Voici, je me tiens à la porte, et je frappe. Si quelqu'un entend ma voix et ouvre la porte, j'entrerai chez lui.",e:"Christ frappe à la porte du cœur.",th:"Appel de Christ"},
+  {d:"Apocalypse 14:6-7",t:"Craignez Dieu, et donnez-lui gloire... adorez celui qui a fait le ciel et la terre.",e:"Appel à adorer le Créateur.",th:"Adoration exclusive"},
+  {d:"Apocalypse 19:16",t:"Sur son vêtement et sur sa cuisse il a un nom écrit : Roi des rois et Seigneur des seigneurs.",e:"Christ est Roi des rois.",th:"Seigneurie de Christ"},
+  {d:"Apocalypse 20:6",t:"Heux et saints ceux qui ont part à la première résurrection ! Sur eux la seconde mort n'a point de pouvoir.",e:"Première résurrection : pas de seconde mort.",th:"Victoire sur la mort"},
+  {d:"Apocalypse 21:1-3",t:"Puis je vis un nouveau ciel et une nouvelle terre... Voici le tabernacle de Dieu avec les hommes !",e:"Nouveau ciel, nouvelle terre, Dieu avec les hommes.",th:"Espérance éternelle"},
+  {d:"Apocalypse 21:23",t:"La ville n'a besoin ni du soleil ni de la lune... car la gloire de Dieu l'éclaire, et l'agneau est son flambeau.",e:"Gloire de Dieu et de l'Agneau : lumière éternelle.",th:"Gloire éternelle"},
+  {d:"Apocalypse 22:1-2",t:"Puis il me montra un fleuve d'eau de la vie, limpide comme du cristal.",e:"Fleuve de vie, arbre de vie.",th:"Espérance éternelle"},
+  {d:"Apocalypse 22:3-4",t:"Ils verront sa face, et son nom sera sur leurs fronts.",e:"Vision béatifique : voir sa face.",th:"Espérance éternelle"},
+];
+
+/* Compléter à 365 versets si nécessaire */
+while(VERSES.length < 365){
+  const i = VERSES.length;
+  const pool = [
+    {d:"Psaume 37:5",t:"Recommande ton sort à l'Éternel, mets en lui ta confiance, et il agira.",e:"Remettre son sort à Dieu, c'est abandonner toute autosuffisance. Christ est notre confiance.",th:"Confiance en Dieu"},
+    {d:"Psaume 46:1",t:"Dieu est pour nous un refuge et un appui, un secours qui ne manque jamais dans la détresse.",e:"Dieu est refuge constant. En Christ, nous trouvons un appui inébranlable.",th:"Suffisance de Christ"},
+    {d:"Psaume 51:17",t:"Les sacrifices qui sont agréables à Dieu, c'est un esprit brisé : O Dieu ! tu ne dédaignes pas un cœur brisé et contrit.",e:"Dieu cherche des cœurs brisés, non des sacrifices orgueilleux.",th:"Grâce aux humbles"},
+    {d:"Psaume 73:26",t:"Ma chair et mon cœur peuvent se consumer : Dieu sera toujours le rocher de mon cœur, ma part éternelle.",e:"Dieu est notre part éternelle, au-delà de toute chose périssable.",th:"Suffisance de Christ"},
+    {d:"Psaume 84:11",t:"Car l'Éternel Dieu est un soleil et un bouclier, l'Éternel donne la grâce et la gloire.",e:"Dieu donne grâce ET gloire. Tout vient de Lui.",th:"Grâce seule"},
+    {d:"Ésaïe 12:2",t:"Voici, Dieu est ma délivrance, je serai plein de confiance, et je ne craindrai rien.",e:"Dieu est notre délivrance. En Lui, aucune crainte.",th:"Suffisance de Christ"},
+    {d:"Ésaïe 26:3-4",t:"À celui qui est ferme dans ses sentiments tu assures la paix... Confiez-vous en l'Éternel pour toujours.",e:"Paix pour celui qui se confie en Dieu.",th:"Paix en Christ"},
+    {d:"Ésaïe 30:15",t:"C'est dans la tranquillité et la confiance que sera votre force.",e:"La force vient du repos en Dieu, non de l'agitation.",th:"Suffisance de Christ"},
+    {d:"Ésaïe 40:8",t:"L'herbe sèche, la fleur tombe ; mais la parole de notre Dieu subsiste éternellement.",e:"La Parole de Dieu est éternelle, Christ est cette Parole.",th:"Parole de Dieu"},
+    {d:"Ésaïe 43:11",t:"Moi, moi, je suis l'Éternel, et hors moi il n'y a point de sauveur.",e:"Dieu seul sauve. Aucun autre sauveur.",th:"Christ seul"},
+    {d:"Ésaïe 43:25",t:"C'est moi, moi qui efface tes transgressions pour l'amour de moi, et je ne me souviens plus de tes péchés.",e:"Dieu efface nos péchés pour l'amour de Lui-même.",th:"Pardon total"},
+    {d:"Ésaïe 44:22",t:"J'efface tes transgressions comme un nuage, et tes péchés comme une nuée. Reviens à moi, car je t'ai racheté.",e:"Rachat et pardon : tout de Dieu.",th:"Grâce seule"},
+    {d:"Ésaïe 45:22",t:"Tournez-vous vers moi, et vous serez sauvés, tous les bouts de la terre ! Car je suis Dieu, et il n'y en a point d'autre.",e:"Salut universel en Dieu seul.",th:"Christ seul"},
+    {d:"Ésaïe 46:9-10",t:"Je suis Dieu, et il n'y en a point d'autre... Mes arrêts subsisteront, et tous mes desseins s'accompliront.",e:"Souveraineté absolue de Dieu.",th:"Souveraineté de Dieu"},
+    {d:"Ésaïe 48:17",t:"Je suis l'Éternel, ton Dieu, qui t'enseigne pour ton profit, qui te conduis dans le chemin où tu dois marcher.",e:"Dieu nous enseigne et nous conduit.",th:"Direction de Dieu"},
+    {d:"Ésaïe 55:6-7",t:"Cherchez l'Éternel pendant qu'il se trouve... Que le méchant abandonne sa voie.",e:"Appel à chercher Dieu et à se repentir.",th:"Repentance"},
+    {d:"Ésaïe 55:8-9",t:"Car mes pensées ne sont pas vos pensées, et vos voies ne sont pas mes voies.",e:"Dieu est au-delà de notre compréhension.",th:"Sagesse de Dieu"},
+    {d:"Ésaïe 58:11",t:"L'Éternel sera toujours ton guide, il rassasiera ton âme dans les lieux arides.",e:"Dieu guide et rassasie.",th:"Suffisance de Christ"},
+    {d:"Ésaïe 60:1-2",t:"Lève-toi, sois éclairée, car ta lumière arrive, et la gloire de l'Éternel se lève sur toi.",e:"Christ est notre lumière.",th:"Lumière de Christ"},
+    {d:"Jérémie 1:5",t:"Avant que je t'aie formé dans le ventre de ta mère, je t'ai connu.",e:"Dieu nous connaît avant notre naissance.",th:"Souveraineté de Dieu"},
+    {d:"Jérémie 9:23-24",t:"Que celui qui se glorifie se glorifie d'avoir de l'intelligence et de me connaître.",e:"Se glorifier en Dieu seul.",th:"Adoration exclusive"},
+    {d:"Jérémie 17:7-8",t:"Béni soit l'homme qui se confie dans l'Éternel ! Il est comme un arbre planté près des eaux.",e:"Bénédiction de celui qui se confie en Dieu.",th:"Confiance en Dieu"},
+    {d:"Jérémie 23:6",t:"Voici le nom dont on l'appellera : L'Éternel notre justice.",e:"Christ est l'Éternel notre justice.",th:"Justice de Christ"},
+    {d:"Jérémie 31:3",t:"Je t'aime d'un amour éternel ; c'est pourquoi je t'attire par la bonté.",e:"Amour éternel de Dieu.",th:"Amour de Dieu"},
+    {d:"Jérémie 32:17",t:"Ah ! Seigneur Éternel, tu as fait les cieux et la terre... rien n'est impossible pour toi.",e:"Toute puissance à Dieu.",th:"Souveraineté de Dieu"},
+    {d:"Lamentations 3:22-23",t:"Les bontés de l'Éternel ne sont pas épuisées, ses compassions ne sont pas à leur fin ; elles se renouvellent chaque matin.",e:"Miséricordes nouvelles chaque matin.",th:"Miséricorde de Dieu"},
+    {d:"Lamentations 3:25-26",t:"L'Éternel a de la bonté pour qui espère en lui... Il est bon d'attendre en silence le secours de l'Éternel.",e:"Bonté de Dieu pour ceux qui espèrent.",th:"Espérance en Dieu"},
+    {d:"Ézéchiel 34:23-24",t:"Je susciterai pour elles un seul berger, mon serviteur David ; il les paîtra.",e:"Prophétie de Christ, bon berger.",th:"Prophétie — Christ"},
+    {d:"Ézéchiel 36:27",t:"Je mettrai en vous mon esprit, et je ferai en sorte que vous suiviez mes ordonnances.",e:"L'Esprit en nous pour obéir.",th:"Esprit-Saint"},
+    {d:"Ézéchiel 37:14",t:"Je mettrai mon esprit en vous, et vous vivrez.",e:"L'Esprit donne la vie.",th:"Esprit-Saint"},
+    {d:"Daniel 2:44",t:"Le Dieu du ciel suscitera un royaume qui ne sera jamais détruit.",e:"Royaume éternel de Christ.",th:"Royaume de Dieu"},
+    {d:"Daniel 7:13-14",t:"Quelqu'un de semblable à un fils d'homme... il lui fut donné domination, gloire et royauté.",e:"Fils de l'homme : titre messianique.",th:"Prophétie — Christ"},
+    {d:"Osée 2:23",t:"Je sèmerai dans le pays, et j'aurai pitié de Lo-Ruchama.",e:"Miséricorde de Dieu restauratrice.",th:"Miséricorde de Dieu"},
+    {d:"Osée 6:1-2",t:"Venez, retournons à l'Éternel... Après deux jours il nous rendra la vie.",e:"Appel à retourner à Dieu.",th:"Repentance"},
+    {d:"Osée 11:1",t:"J'ai aimé Israël dès sa jeunesse, et j'ai appelé mon fils hors d'Égypte.",e:"Accompli en Matthieu 2:15.",th:"Prophétie — Christ"},
+    {d:"Osée 13:14",t:"O mort ! je serai ta mort ! O séjour des morts ! je serai ta destruction !",e:"Victoire sur la mort, citée en 1 Corinthiens 15:55.",th:"Victoire sur la mort"},
+    {d:"Joël 2:13",t:"Déchirez vos cœurs et non vos vêtements, et revenez à l'Éternel, votre Dieu.",e:"Repentance du cœur.",th:"Repentance"},
+    {d:"Joël 2:28-29",t:"Je répandrai mon esprit sur toute chair.",e:"Accompli en Actes 2.",th:"Prophétie — Esprit-Saint"},
+    {d:"Joël 2:32",t:"Quiconque invoquera le nom de l'Éternel sera sauvé.",e:"Salut par l'invocation du nom.",th:"Salut universel"},
+    {d:"Amos 4:12",t:"Prépare-toi à rencontrer ton Dieu, ô Israël !",e:"Rencontrer Dieu est sérieux.",th:"Sainteté de Dieu"},
+    {d:"Amos 5:24",t:"Que le droit seul se répande comme des eaux, et la justice comme un torrent qui ne tarit jamais.",e:"Dieu demande justice et droit.",th:"Justice de Dieu"},
+    {d:"Jonas 2:9",t:"Le salut vient de l'Éternel.",e:"Le salut vient de Dieu seul.",th:"Salut en Dieu"},
+    {d:"Jonas 4:2",t:"Je savais que tu es un Dieu compatissant et miséricordieux.",e:"Miséricorde de Dieu.",th:"Miséricorde de Dieu"},
+    {d:"Michée 7:7-8",t:"Mais moi, je veux regarder vers l'Éternel... Mon ennemie, ne te réjouis pas à mon sujet : si je tombe, je me relèverai.",e:"Espérance en Dieu malgré la chute.",th:"Espérance en Dieu"},
+    {d:"Michée 7:18-19",t:"Quel Dieu est semblable à toi, qui pardonnes l'iniquité ?... Il aura de nouveau compassion de nous.",e:"Dieu unique qui pardonne.",th:"Miséricorde de Dieu"},
+    {d:"Nahum 1:7",t:"L'Éternel est bon, il est un refuge au jour de la détresse.",e:"Dieu est refuge.",th:"Suffisance de Christ"},
+    {d:"Habacuc 3:17-18",t:"Quand le figuier ne fleurira pas... je me réjouirai en l'Éternel.",e:"Joie en Dieu malgré les circonstances.",th:"Joie en Dieu"},
+    {d:"Sophonie 3:17",t:"L'Éternel ton Dieu est au milieu de toi, un sauveur qui te délivre.",e:"Dieu sauveur au milieu de nous.",th:"Suffisance de Christ"},
+    {d:"Aggée 2:23",t:"En ce jour-là, je ferai de toi un anneau, dit l'Éternel des armées.",e:"Prophétie messianique.",th:"Prophétie — Christ"},
+    {d:"Matthieu 5:44-45",t:"Aimez vos ennemis, bénissez ceux qui vous maudissent.",e:"Amour ennemi : caractère du royaume.",th:"Amour du prochain"},
+    {d:"Matthieu 6:9-13",t:"Notre Père qui es aux cieux... Que ton règne vienne.",e:"Modèle de prière.",th:"Prière"},
+    {d:"Matthieu 10:32-33",t:"C'est pourquoi quiconque me confessera devant les hommes, je le confesserai devant mon Père.",e:"Confesser Christ devant les hommes.",th:"Confession de foi"},
+    {d:"Matthieu 11:29-30",t:"Mon joug est doux, et mon fardeau léger.",e:"Joug de Christ est doux.",th:"Suffisance de Christ"},
+    {d:"Matthieu 13:44-46",t:"Le royaume des cieux est semblable à un trésor caché dans un champ.",e:"Le royaume vaut tout sacrifice.",th:"Royaume de Dieu"},
+    {d:"Matthieu 16:26",t:"Et que sert-il à un homme de gagner tout le monde, s'il perd son âme ?",e:"L'âme vaut plus que le monde.",th:"Valeur de l'âme"},
+    {d:"Matthieu 18:20",t:"Car là où deux ou trois sont assemblés en mon nom, je suis au milieu d'eux.",e:"Présence de Christ dans l'assemblée.",th:"Présence de Christ"},
+    {d:"Matthieu 22:37-39",t:"Tu aimeras le Seigneur ton Dieu de tout ton cœur... et ton prochain comme toi-même.",e:"Grand commandement.",th:"Amour de Dieu"},
+    {d:"Matthieu 24:35",t:"Le ciel et la terre passeront, mais mes paroles ne passeront point.",e:"Paroles éternelles de Christ.",th:"Parole de Christ"},
+    {d:"Matthieu 25:40",t:"Toutes les fois que vous avez fait ces choses à l'un de ces plus petits, c'est à moi que vous les avez faites.",e:"Servir les petits, c'est servir Christ.",th:"Service"},
+    {d:"Marc 1:15",t:"Le temps est accompli, et le royaume de Dieu s'est approché. Repentez-vous et croyez à la bonne nouvelle.",e:"Appel à la repentance et à la foi.",th:"Évangile"},
+    {d:"Marc 9:23",t:"Si tu peux !... Tout est possible à celui qui croit.",e:"La foi ouvre l'impossible.",th:"Foi"},
+    {d:"Marc 11:24",t:"Tout ce que vous demanderez en priant, croyez que vous l'avez reçu, et vous le verrez s'accomplir.",e:"Prière de foi.",th:"Prière"},
+    {d:"Luc 6:36",t:"Soyez miséricordieux, comme votre Père est miséricordieux.",e:"Miséricorde à l'image de Dieu.",th:"Miséricorde"},
+    {d:"Luc 9:23",t:"Si quelqu'un veut venir après moi, qu'il renonce à lui-même.",e:"Renoncement à soi-même.",th:"Discipulat"},
+    {d:"Luc 11:13",t:"Combien plus le Père céleste donnera-t-il le Saint-Esprit à ceux qui le demandent.",e:"Don de l'Esprit.",th:"Esprit-Saint"},
+    {d:"Luc 12:32",t:"Petit troupeau, ne crains point ; car votre Père a trouvé bon de vous donner le royaume.",e:"Dieu donne le royaume.",th:"Grâce seule"},
+    {d:"Luc 15:4-7",t:"Quel homme, ayant cent brebis... laisse les 99 autres pour chercher celle qui est perdue ?",e:"Dieu cherche les perdus.",th:"Amour de Dieu"},
+    {d:"Luc 18:29-30",t:"Il n'est personne qui ait laissé maison... qui ne reçoive beaucoup plus.",e:"Récompense du renoncement.",th:"Discipulat"},
+    {d:"Luc 21:33",t:"Le ciel et la terre passeront, mais mes paroles ne passeront point.",e:"Paroles éternelles.",th:"Parole de Christ"},
+    {d:"Jean 2:5",t:"Faites tout ce qu'il vous dira.",e:"Obéissance à Christ.",th:"Obéissance"},
+    {d:"Jean 4:10",t:"Si tu connaissais le don de Dieu et qui est celui qui te dit : Donne-moi à boire.",e:"Christ est le don de Dieu.",th:"Don de Dieu"},
+    {d:"Jean 5:40",t:"Vous ne voulez pas venir à moi pour avoir la vie !",e:"Appel pressant à venir à Christ.",th:"Appel de Christ"},
+    {d:"Jean 6:35",t:"Je suis le pain de vie. Celui qui vient à moi n'aura jamais faim.",e:"Christ, pain de vie.",th:"Suffisance de Christ"},
+    {d:"Jean 6:44",t:"Nul ne peut venir à moi, si le Père qui m'a envoyé ne l'attire.",e:"Le Père attire à Christ.",th:"Souveraineté de Dieu"},
+    {d:"Jean 7:37-38",t:"Si quelqu'un a soif, qu'il vienne à moi et qu'il boive.",e:"Invitation de Christ.",th:"Appel de Christ"},
+    {d:"Jean 8:51",t:"Si quelqu'un garde ma parole, il ne verra jamais la mort.",e:"Garder la Parole = vie éternelle.",th:"Vie éternelle"},
+    {d:"Jean 10:14",t:"Je suis le bon berger ; je connais mes brebis, et mes brebis me connaissent.",e:"Connaissance mutuelle berger/brebis.",th:"Suffisance de Christ"},
+    {d:"Jean 10:27",t:"Mes brebis entendent ma voix ; je les connais, et elles me suivent.",e:"Les brebis suivent Christ.",th:"Discipulat"},
+    {d:"Jean 11:26",t:"Quiconque vit et croit en moi ne mourra jamais.",e:"Vie éternelle pour le croyant.",th:"Vie éternelle"},
+    {d:"Jean 13:35",t:"À ceci tous connaîtront que vous êtes mes disciples, si vous avez de l'amour les uns pour les autres.",e:"Marque du disciple : l'amour.",th:"Amour fraternel"},
+    {d:"Jean 14:2-3",t:"Je vais vous préparer une place... je reviendrai, et je vous prendrai avec moi.",e:"Préparation d'une demeure céleste.",th:"Espérance"},
+    {d:"Jean 14:27",t:"Je vous laisse la paix, je vous donne ma paix.",e:"Paix de Christ.",th:"Paix en Christ"},
+    {d:"Jean 15:7",t:"Si vous demeurez en moi, et que mes paroles demeurent en vous, demandez ce que vous voudrez.",e:"Demeurer en Christ.",th:"Union avec Christ"},
+    {d:"Jean 15:16",t:"Ce n'est pas vous qui m'avez choisi ; mais moi, je vous ai choisis.",e:"Élection par Christ.",th:"Souveraineté de Dieu"},
+    {d:"Jean 16:13",t:"Quand le consolateur sera venu, l'Esprit de vérité, il vous conduira dans toute la vérité.",e:"L'Esprit conduit dans la vérité.",th:"Esprit-Saint"},
+    {d:"Jean 16:23",t:"Tout ce que vous demanderez au Père, en mon nom, il vous le donnera.",e:"Prière au nom de Christ.",th:"Prière"},
+    {d:"Jean 17:2",t:"Selon que tu lui as donné pouvoir sur toute chair, afin qu'il donne la vie éternelle à tous ceux que tu lui as donnés.",e:"Christ donne la vie éternelle.",th:"Suffisance de Christ"},
+    {d:"Jean 17:20-21",t:"Je ne prie pas seulement pour eux, mais aussi pour ceux qui croiront en moi... afin qu'ils soient un.",e:"Unité des croyants.",th:"Unité en Christ"},
+    {d:"Actes 2:38-39",t:"Repentez-vous... Car c'est pour vous qu'est la promesse, pour vos enfants, et pour tous ceux qui sont au loin.",e:"Promesse pour tous.",th:"Promesse de Dieu"},
+    {d:"Actes 3:19",t:"Repentez-vous donc et convertissez-vous, pour que vos péchés soient effacés.",e:"Repentance et effacement des péchés.",th:"Repentance"},
+    {d:"Actes 8:37",t:"Si tu crois de tout ton cœur, cela est possible.",e:"Foi de tout cœur.",th:"Foi"},
+    {d:"Actes 11:18",t:"Dieu a donc accordé aussi aux païens la repentance qui mène à la vie.",e:"Repentance pour les païens.",th:"Grâce universelle"},
+    {d:"Actes 17:30",t:"Dieu, sans tenir compte des temps d'ignorance, annonce maintenant à tous les hommes qu'ils se repentent.",e:"Appel universel à la repentance.",th:"Repentance"},
+    {d:"Romains 1:20",t:"Les perfections invisibles de Dieu se voient comme à l'œil, depuis la création du monde.",e:"Révélation naturelle de Dieu.",th:"Création"},
+    {d:"Romains 3:25-26",t:"C'est lui que Dieu a destiné... pour être par son sang en vertu de la foi, une propitiation.",e:"Christ est la propitiation.",th:"Suffisance de Christ"},
+    {d:"Romains 5:9",t:"À plus forte raison donc, étant maintenant justifiés par son sang, serons-nous sauvés par lui de la colère.",e:"Salut de la colère par le sang.",th:"Salut par le sang"},
+    {d:"Romains 8:14-16",t:"Tous ceux qui sont conduits par l'Esprit de Dieu sont fils de Dieu.",e:"Fils de Dieu par l'Esprit.",th:"Esprit-Saint"},
+    {d:"Romains 8:32",t:"Lui qui n'a point épargné son propre Fils... comment ne nous donnera-t-il pas aussi toutes choses avec lui ?",e:"Dieu donne tout en Christ.",th:"Suffisance de Christ"},
+    {d:"Romains 12:2",t:"Ne vous conformez pas au siècle présent, mais soyez transformés par le renouvellement de l'intelligence.",e:"Transformation par le renouvellement.",th:"Nouvelle naissance"},
+    {d:"Romains 13:8",t:"Ne devez rien à personne, si ce n'est de vous aimer les uns les autres.",e:"Dette de l'amour.",th:"Amour fraternel"},
+    {d:"Romains 14:17",t:"Le royaume de Dieu, ce n'est pas le manger et le boire, mais la justice, la paix et la joie.",e:"Nature du royaume.",th:"Royaume de Dieu"},
+    {d:"Romains 15:13",t:"Que le Dieu de l'espérance vous remplisse de toute joie et de toute paix dans la foi.",e:"Dieu de l'espérance.",th:"Espérance"},
+    {d:"1 Corinthiens 1:9",t:"Dieu est fidèle, et c'est par lui que vous avez été appelés à la communion de son Fils.",e:"Fidélité de Dieu.",th:"Fidélité de Dieu"},
+    {d:"1 Corinthiens 2:9",t:"Ce sont des choses que l'œil n'a point vues... ce sont les choses que Dieu a préparées à ceux qui l'aiment.",e:"Préparations divines.",th:"Espérance"},
+    {d:"1 Corinthiens 3:16",t:"Ne savez-vous pas que vous êtes le temple de Dieu, et que l'Esprit de Dieu habite en vous ?",e:"Temple de l'Esprit.",th:"Esprit-Saint"},
+    {d:"1 Corinthiens 10:13",t:"Aucune tentation ne vous est survenue qui n'ait été humaine... Dieu est fidèle.",e:"Fidélité dans la tentation.",th:"Fidélité de Dieu"},
+    {d:"1 Corinthiens 13:13",t:"Maintenant donc ces trois choses demeurent : la foi, l'espérance, la charité ; mais la plus grande, c'est la charité.",e:"Foi, espérance, amour.",th:"Amour"},
+    {d:"1 Corinthiens 15:58",t:"Demeurez fermes, inébranlables, travaillant de mieux en mieux à l'œuvre du Seigneur.",e:"Persévérance dans l'œuvre.",th:"Discipulat"},
+    {d:"2 Corinthiens 3:17",t:"Or le Seigneur c'est l'Esprit ; et là où est l'Esprit du Seigneur, là est la liberté.",e:"Liberté en l'Esprit.",th:"Esprit-Saint"},
+    {d:"2 Corinthiens 4:16-18",t:"C'est pourquoi nous ne perdons pas courage... les choses qu'on ne voit pas sont éternelles.",e:"Perspective éternelle.",th:"Espérance"},
+    {d:"2 Corinthiens 5:7",t:"Car nous marchons par la foi et non par la vue.",e:"Marche par la foi.",th:"Foi"},
+    {d:"2 Corinthiens 9:8",t:"Et Dieu peut vous combler de toutes ses grâces, afin que, possédant toujours en toutes choses de quoi satisfaire à tous vos besoins.",e:"Grâce abondante.",th:"Grâce seule"},
+    {d:"Galates 3:26",t:"Vous êtes tous fils de Dieu par la foi en Jésus-Christ.",e:"Fils par la foi.",th:"Foi seule"},
+    {d:"Galates 5:1",t:"C'est pour la liberté que Christ nous a affranchis. Demeurez donc fermes.",e:"Liberté en Christ.",th:"Liberté en Christ"},
+    {d:"Éphésiens 1:13-14",t:"En lui vous aussi... vous avez été scellés du Saint-Esprit qui avait été promis.",e:"Sceau de l'Esprit.",th:"Esprit-Saint"},
+    {d:"Éphésiens 2:19",t:"Vous n'êtes plus des étrangers... mais vous êtes concitoyens des saints, gens de la maison de Dieu.",e:"Citoyenneté céleste.",th:"Royaume de Dieu"},
+    {d:"Éphésiens 3:16",t:"Qu'il vous donne, selon la richesse de sa gloire, d'être puissamment fortifiés par son Esprit.",e:"Fortification par l'Esprit.",th:"Esprit-Saint"},
+    {d:"Éphésiens 4:32",t:"Soyez bons les uns envers les autres, compatissants, vous pardonnant réciproquement.",e:"Pardon mutuel.",th:"Pardon"},
+    {d:"Éphésiens 5:1-2",t:"Devenez donc les imitateurs de Dieu, comme des enfants bien-aimés. Et marchez dans la charité.",e:"Imiter Dieu dans l'amour.",th:"Amour"},
+    {d:"Éphésiens 6:10",t:"Revêtez-vous de toutes les armes de Dieu, afin de pouvoir tenir ferme contre les ruses du diable.",e:"Armure de Dieu.",th:"Combat spirituel"},
+    {d:"Philippiens 2:5",t:"Ayez en vous les sentiments qui étaient en Jésus-Christ.",e:"Avoir les sentiments de Christ.",th:"Discipulat"},
+    {d:"Philippiens 3:14",t:"Je cours vers le but, pour remporter le prix de la vocation céleste de Dieu en Jésus-Christ.",e:"Course vers le but.",th:"Discipulat"},
+    {d:"Philippiens 4:4",t:"Réjouissez-vous toujours dans le Seigneur ; je le répète, réjouissez-vous.",e:"Joie dans le Seigneur.",th:"Joie en Dieu"},
+    {d:"Philippiens 4:6-7",t:"Ne vous inquiétez de rien ; mais en toute chose faites connaître vos besoins à Dieu par des prières.",e:"Paix par la prière.",th:"Prière"},
+    {d:"Philippiens 4:13",t:"Je puis tout par celui qui me fortifie.",e:"Force en Christ.",th:"Suffisance de Christ"},
+    {d:"Philippiens 4:19",t:"Et mon Dieu pourvoira à tous vos besoins selon sa richesse, avec gloire, en Jésus-Christ.",e:"Provision en Christ.",th:"Suffisance de Christ"},
+    {d:"Colossiens 1:27",t:"Le mystère caché de tout temps... Christ en vous, l'espérance de la gloire.",e:"Christ en nous, espérance.",th:"Union avec Christ"},
+    {d:"Colossiens 2:6-7",t:"Ayant reçu le Seigneur Jésus-Christ, marchez en lui, enracinés et édifiés en lui.",e:"Marcher en Christ.",th:"Discipulat"},
+    {d:"Colossiens 3:2-3",t:"Affectionnez-vous aux choses d'en haut, non à celles qui sont sur la terre.",e:"Pensées d'en haut.",th:"Vie céleste"},
+    {d:"Colossiens 3:16",t:"Que la parole de Christ habite parmi vous richement.",e:"Parole habitant en nous.",th:"Parole de Dieu"},
+    {d:"1 Thessaloniciens 5:16-18",t:"Soyez toujours joyeux. Priez sans cesse. Rendez grâces en toutes choses.",e:"Vie chrétienne : joie, prière, action de grâces.",th:"Vie chrétienne"},
+    {d:"2 Thessaloniciens 3:3",t:"Le Seigneur est fidèle, il vous affermira et vous préservera du malin.",e:"Fidélité et préservation.",th:"Fidélité de Dieu"},
+    {d:"1 Timothée 4:8",t:"L'exercice corporel est utile à peu de chose, tandis que la piété est utile à tout.",e:"Piété supérieure.",th:"Piété"},
+    {d:"1 Timothée 6:11-12",t:"Mais toi, homme de Dieu, fuis ces choses, et recherche la justice, la piété, la foi.",e:"Course de la foi.",th:"Discipulat"},
+    {d:"2 Timothée 1:7",t:"Car ce n'est pas un esprit de timidité que Dieu nous a donné, mais de force, d'amour et de sagesse.",e:"Esprit de force.",th:"Esprit-Saint"},
+    {d:"2 Timothée 3:16-17",t:"Toute Écriture est inspirée de Dieu, et utile pour enseigner, pour convaincre.",e:"Utilité de l'Écriture.",th:"Parole de Dieu"},
+    {d:"Hébreux 2:18",t:"Il peut secourir ceux qui sont tentés, ayant été lui-même tenté.",e:"Christ compatit aux tentations.",th:"Suffisance de Christ"},
+    {d:"Hébreux 4:16",t:"Approchons-nous donc avec assurance du trône de la grâce.",e:"Accès au trône de grâce.",th:"Grâce seule"},
+    {d:"Hébreux 6:10",t:"Car Dieu n'est pas injuste, pour oublier votre travail et l'amour que vous avez montré pour son nom.",e:"Dieu se souvient.",th:"Fidélité de Dieu"},
+    {d:"Hébreux 10:23",t:"Retenons fermement la profession de l'espérance, car celui qui a promis est fidèle.",e:"Fidélité de Dieu aux promesses.",th:"Fidélité de Dieu"},
+    {d:"Hébreux 10:35-36",t:"N'abandonnez donc pas votre assurance... vous avez besoin de persévérance.",e:"Persévérance dans la foi.",th:"Persévérance"},
+    {d:"Hébreux 12:1-2",t:"Courons avec persévérance l'épreuve qui nous est proposée, regardant à Jésus.",e:"Course avec persévérance.",th:"Discipulat"},
+    {d:"Hébreux 13:5-6",t:"Car il a dit lui-même : Je ne te délaisserai point. C'est donc avec assurance que nous pouvons dire : Le Seigneur est mon aide.",e:"Présence permanente de Dieu.",th:"Fidélité de Dieu"},
+    {d:"Jacques 1:2-4",t:"Regardez comme un sujet de joie complète les diverses épreuves, sachant que l'épreuve produit la patience.",e:"Joie dans les épreuves.",th:"Persévérance"},
+    {d:"Jacques 1:5",t:"Si quelqu'un d'entre vous manque de sagesse, qu'il l'a demande à Dieu.",e:"Sagesse demandée à Dieu.",th:"Sagesse de Dieu"},
+    {d:"Jacques 4:7-8",t:"Soumettez-vous donc à Dieu ; résistez au diable, et il fuira loin de vous. Approchez-vous de Dieu.",e:"Soumission et résistance.",th:"Combat spirituel"},
+    {d:"1 Pierre 1:6-7",t:"Vous êtes maintenant affligés par diverses épreuves, afin que votre foi soit trouvée précieuse.",e:"Foi éprouvée.",th:"Persévérance"},
+    {d:"1 Pierre 2:9",t:"Vous êtes une race élue, un sacerdoce royal, une nation sainte.",e:"Identité en Christ.",th:"Identité en Christ"},
+    {d:"1 Pierre 5:7",t:"Déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous.",e:"Soucis remis à Dieu.",th:"Soin de Dieu"},
+    {d:"1 Pierre 5:10",t:"Le Dieu de toute grâce... vous perfectionnera lui-même, vous affermira, vous fortifiera.",e:"Perfection par Dieu.",th:"Grâce seule"},
+    {d:"2 Pierre 3:18",t:"Mais croissez dans la grâce et dans la connaissance de notre Seigneur et Sauveur Jésus-Christ.",e:"Croissance en grâce.",th:"Croissance spirituelle"},
+    {d:"1 Jean 2:6",t:"Celui qui dit qu'il demeure en Christ doit aussi marcher comme il a marché lui-même.",e:"Marcher comme Christ.",th:"Discipulat"},
+    {d:"1 Jean 3:9",t:"Quiconque est né de Dieu ne pratique pas le péché, parce que la semence de Dieu demeure en lui.",e:"Nouvelle nature en Christ.",th:"Nouvelle naissance"},
+    {d:"1 Jean 4:4",t:"Vous êtes de Dieu, petits enfants, et vous les avez vaincus, parce que celui qui est en vous est plus grand.",e:"Plus grand est en nous.",th:"Victoire en Christ"},
+    {d:"1 Jean 4:16",t:"Et nous, nous avons connu l'amour que Dieu a pour nous, et nous y avons cru.",e:"Connaître et croire l'amour de Dieu.",th:"Amour de Dieu"},
+    {d:"1 Jean 5:4",t:"Parce que tout ce qui est né de Dieu triomphe du monde ; et la victoire qui triomphe du monde, c'est notre foi.",e:"Victoire par la foi.",th:"Foi seule"},
+    {d:"2 Jean 1:6",t:"Et voici en quoi consiste l'amour : c'est à marcher selon ses commandements.",e:"Amour et obéissance.",th:"Amour"},
+    {d:"Jude 1:1",t:"À vous qui avez été appelés, qui êtes aimés en Dieu le Père, et gardés pour Jésus-Christ.",e:"Appelés, aimés, gardés.",th:"Sécurité en Christ"},
+    {d:"Jude 1:24",t:"Or, à celui qui peut vous préserver de toute chute et vous faire paraître devant sa gloire irréprochables.",e:"Préservation divine.",th:"Sécurité en Christ"},
+    {d:"Apocalypse 2:7",t:"À celui qui vainc je donnerai à manger de l'arbre de vie.",e:"Récompense du vainqueur.",th:"Espérance"},
+    {d:"Apocalypse 3:5",t:"Celui qui vaincra sera revêtu de vêtements blancs.",e:"Vêtements blancs.",th:"Espérance"},
+    {d:"Apocalypse 5:9-10",t:"Tu as été immolé, et tu as racheté pour Dieu par ton sang des gens de toute tribu.",e:"Rédemption universelle en Christ.",th:"Suffisance de Christ"},
+    {d:"Apocalypse 7:17",t:"Car l'agneau qui est au milieu du trône les paîtra et les conduira aux sources des eaux de la vie.",e:"Agneau pasteur.",th:"Suffisance de Christ"},
+    {d:"Apocalypse 19:7-9",t:"Les noces de l'agneau sont venues, et son épouse s'est préparée.",e:"Noces de l'Agneau.",th:"Espérance"},
+    {d:"Apocalypse 20:12",t:"Et je vis les morts... jugés d'après ce qui était écrit dans les livres.",e:"Jugement dernier.",th:"Jugement"},
+    {d:"Apocalypse 21:7",t:"Celui qui vaincra héritera ces choses ; je serai son Dieu, et il sera mon fils.",e:"Héritage des vainqueurs.",th:"Espérance"},
+    {d:"Apocalypse 22:14",t:"Heureux ceux qui lavent leurs robes, afin d'avoir droit à l'arbre de vie.",e:"Lavage des robes.",th:"Salut par le sang"},
+  ];
+  const v = pool[i % pool.length];
+  VERSES.push(v);
+}
+
+/* =========================================================
+   PROPHÉTIES AT → NT
+   ========================================================= */
+const PROPHECIES = [
+  {n:1,t:"Naissance virginale",at:{r:"Ésaïe 7:14",t:"La jeune fille deviendra enceinte, elle enfantera un fils, et elle lui donnera le nom d'Emmanuel."},nt:{r:"Matthieu 1:22-23",t:"Tout cela arriva afin que s'accomplît ce que le Seigneur avait annoncé par le prophète : Voici, la vierge sera enceinte..."},e:"Ésaïe prophétise environ 700 ans avant Christ qu'un enfant naîtra d'une vierge. Matthieu montre que cette prophétie s'est littéralement accomplie en Marie et Jésus. Le nom Emmanuel signifie « Dieu avec nous » — Christ est vraiment Dieu incarné."},
+  {n:2,t:"Lieu de naissance : Bethléhem",at:{r:"Michée 5:1",t:"Et toi, Bethléhem Éphrata... de toi sortira pour moi celui qui dominera sur Israël, et dont l'origine remonte aux temps anciens."},nt:{r:"Matthieu 2:1-6",t:"Jésus étant né à Bethléhem de Judée... Car voici ce qui a été écrit par le prophète."},e:"Michée précise le lieu exact de la naissance du Messie, des siècles à l'avance. Hérode consulte les chefs juifs qui citent cette prophétie. Jésus naît bien à Bethléhem, accomplissant la Parole."},
+  {n:3,t:"Lignée de David",at:{r:"2 Samuel 7:12-13",t:"Je susciterai après toi ta postérité... C'est lui qui bâtira une maison à mon nom, et j'affermirai pour toujours le trône de son règne."},nt:{r:"Matthieu 1:1 ; Luc 3:31",t:"Jésus-Christ, fils de David, fils d'Abraham... fils de David, fils de Nathan."},e:"Dieu promet à David une postérité éternelle. Les généalogies de Matthieu et Luc montrent que Jésus descend légalement et biologiquement de David, accomplissant la promesse."},
+  {n:4,t:"Entrée triomphale à Jérusalem",at:{r:"Zacharie 9:9",t:"Réjouis-toi fortement, fille de Sion... Voici, ton roi vient à toi ; il est juste et victorieux, il est humble et monté sur un âne."},nt:{r:"Matthieu 21:4-5",t:"Cela arriva afin que s'accomplît ce qui avait été dit par le prophète : Dites à la fille de Sion : Voici ton roi qui vient à toi."},e:"Zacharie décrit précisément l'entrée du Messie à Jérusalem, monté sur un ânon. Jésus accomplit cette prophétie lors de ce qu'on appelle le dimanche des Rameaux."},
+  {n:5,t:"Trahison par 30 pièces d'argent",at:{r:"Zacharie 11:12-13",t:"Ils pesèrent pour mon salaire trente sicles d'argent. Et l'Éternel me dit : Jette-le au potier."},nt:{r:"Matthieu 26:14-15 ; 27:3-7",t:"Que voulez-vous me donner, et je vous le livrerai. Et ils lui payèrent trente sicles d'argent... On les jeta au potier."},e:"Zacharie prophétise le prix exact de la trahison : 30 pièces d'argent, jetées au potier. Judas trahit Jésus pour cette somme, et l'argent est utilisé pour acheter le champ du potier."},
+  {n:6,t:"Souffrances et crucifixion",at:{r:"Psaume 22:17-19",t:"Ils percent mes mains et mes pieds... ils se partagent mes vêtements, ils tirent au sort mon vêtement."},nt:{r:"Jean 20:25 ; Matthieu 27:35",t:"Les soldats... prirent ses vêtements, et en firent quatre parts... Cela arriva afin que s'accomplît ce qui avait été dit par le prophète."},e:"Le Psaume 22, écrit par David environ mille ans avant l'invention de la crucifixion, décrit avec précision la crucifixion : mains et pieds percés, vêtements partagés, sort tiré. Tout s'accomplit en Christ."},
+  {n:7,t:"Cri d'abandon sur la croix",at:{r:"Psaume 22:1",t:"Mon Dieu ! mon Dieu ! pourquoi m'as-tu abandonné ?"},nt:{r:"Matthieu 27:46",t:"Vers la neuvième heure, Jésus s'écria : Eli, Eli, lama sabachthani ? c'est-à-dire : Mon Dieu, mon Dieu, pourquoi m'as-tu abandonné ?"},e:"Jésus cite le Psaume 22 sur la croix, s'identifiant au Serviteur souffrant. Ce cri exprime la réalité du port de nos péchés par Christ."},
+  {n:8,t:"Aucun os brisé",at:{r:"Psaume 34:20",t:"Il garde tous ses os, aucun d'eux n'est brisé."},nt:{r:"Jean 19:33",t:"Mais étant venus à Jésus, et le voyant déjà mort, ils ne lui rompirent pas les jambes."},e:"Les soldats brisaient les jambes des crucifiés pour hâter la mort. Jésus étant déjà mort, ils ne lui brisèrent pas les jambes, accomplissant la prophétie."},
+  {n:9,t:"Côté percé",at:{r:"Zacharie 12:10",t:"Ils tourneront les regards vers moi, celui qu'ils ont percé."},nt:{r:"Jean 19:34 ; 19:37",t:"Un des soldats lui perça le côté avec une lance... Et une autre écriture dit : Ils verront celui qu'ils ont percé."},e:"Jean cite explicitement Zacharie : le côté de Jésus est percé par une lance, accomplissant la prophétie."},
+  {n:10,t:"Sépulture avec les riches",at:{r:"Ésaïe 53:9",t:"On a mis son sépulcre parmi les méchants, son tombeau avec le riche."},nt:{r:"Matthieu 27:57-60",t:"Et voici, un homme riche, nommé Joseph... déposa le corps dans son sépulcre neuf."},e:"Ésaïe prophétise que le Serviteur souffrant serait avec le riche dans sa mort. Joseph d'Arimathée, homme riche, offre son propre tombeau pour Jésus."},
+  {n:11,t:"Résurrection",at:{r:"Psaume 16:10",t:"Car tu n'abandonneras pas mon âme dans le séjour des morts, et tu ne permettras pas que ton Saint voie la corruption."},nt:{r:"Actes 2:31",t:"C'est la résurrection de Christ qu'il a prévue, en disant qu'il ne serait pas abandonné dans le séjour des morts."},e:"Pierre, le jour de la Pentecôte, cite ce psaume de David et montre qu'il s'applique à la résurrection de Christ, David étant mort et ayant vu la corruption."},
+  {n:12,t:"Ascension",at:{r:"Psaume 68:19",t:"Tu es monté dans la hauteur, tu as emmené des captifs."},nt:{r:"Éphésiens 4:8-10",t:"C'est pourquoi il est dit : Il est monté dans la hauteur, il a emmené des captifs."},e:"Paul applique ce psaume à l'ascension de Christ, qui, après sa résurrection, est monté au ciel."},
+  {n:13,t:"Séance à la droite de Dieu",at:{r:"Psaume 110:1",t:"L'Éternel a dit à mon Seigneur : Assieds-toi à ma droite."},nt:{r:"Hébreux 1:13 ; 10:12",t:"Lequel s'est assis à la droite de la majesté divine dans les lieux très hauts... Christ s'est assis à perpétuité à la droite de Dieu."},e:"Psaume le plus cité du NT. Christ, après avoir accompli son œuvre, s'est assis à la droite du Père, position d'autorité suprême."},
+  {n:14,t:"Précurseur : Jean-Baptiste",at:{r:"Ésaïe 40:3",t:"Une voix crie : Préparez dans le désert le chemin de l'Éternel."},nt:{r:"Matthieu 3:1-3",t:"Jean parut... C'est de lui que parle Ésaïe le prophète."},e:"Jean-Baptiste est identifié comme la voix qui crie dans le désert, préparant le chemin du Seigneur."},
+  {n:15,t:"Ministère de guérison",at:{r:"Ésaïe 35:5-6",t:"Alors les yeux des aveugles s'ouvriront, les oreilles des sourds se déboucheront..."},nt:{r:"Matthieu 11:4-5",t:"Allez rapporter à Jean ce que vous entendez et voyez : les aveugles voient, les boiteux marchent."},e:"Jésus cite ces signes à Jean-Baptiste pour prouver qu'Il est bien le Messie attendu."},
+  {n:16,t:"Enseignement en paraboles",at:{r:"Psaume 78:2",t:"J'ouvrirai ma bouche en parabole, je publierai des choses cachées dès les temps anciens."},nt:{r:"Matthieu 13:34-35",t:"Jésus ne leur parlait point sans parabole, afin que fût accompli ce qui avait été dit par le prophète."},e:"Le mode d'enseignement de Jésus — les paraboles — accomplit la prophétie du Psaume 78."},
+  {n:17,t:"Rejet par son peuple",at:{r:"Ésaïe 53:3",t:"Méprisé et abandonné des hommes... nous n'avons fait de lui aucun cas."},nt:{r:"Jean 1:11",t:"Il est venu chez les siens, et les siens ne l'ont pas reçu."},e:"Le Messie serait rejeté par son propre peuple. C'est exactement ce qui arriva à Jésus, surtout de la part des chefs religieux juifs."},
+  {n:18,t:"Silence devant ses accusateurs",at:{r:"Ésaïe 53:7",t:"Il a été maltraité et il s'est humilié, il n'a point ouvert la bouche."},nt:{r:"Matthieu 27:12-14",t:"Jésus garda le silence... Il ne répondit pas un seul mot."},e:"Jésus garde le silence devant Pilate et Hérode, accomplissant la prophétie du Serviteur silencieux."},
+  {n:19,t:"Vêtements partagés, sort tiré",at:{r:"Psaume 22:18",t:"Ils se partagent mes vêtements, ils tirent au sort mon vêtement."},nt:{r:"Jean 19:23-24",t:"Les soldats... prirent ses vêtements et en firent quatre parts... Tirons-les au sort."},e:"Les soldats romains accomplirent cette prophétie sans même le savoir, en partageant les vêtements de Jésus et en tirant sa tunique au sort."},
+  {n:20,t:"Vinaigre à boire",at:{r:"Psaume 69:21",t:"Ils mettent du fiel dans ma nourriture, et, pour apaiser ma soif, ils m'abreuvent de vinaigre."},nt:{r:"Matthieu 27:34,48",t:"Ils lui donnèrent à boire du vin mêlé de fiel... L'un d'eux courut prendre une éponge qu'il remplit de vinaigre."},e:"Jésus reçut du vinaigre sur la croix, accomplissant cette prophétie précise."},
+  {n:21,t:"Lumière des nations",at:{r:"Ésaïe 49:6",t:"Je t'établirai pour être la lumière des nations, pour porter mon salut jusqu'aux extrémités de la terre."},nt:{r:"Luc 2:30-32 ; Actes 13:47",t:"Lumière pour éclairer les nations, et pour être la gloire de ton peuple Israël."},e:"Le salut en Christ n'est pas réservé aux Juifs mais s'étend à toutes les nations. Paul et Barnabas s'appuient sur ce verset pour leur mission vers les païens."},
+  {n:22,t:"Nouveau covenant",at:{r:"Jérémie 31:31-33",t:"Je traiterai la maison d'Israël... une alliance nouvelle... Je mettrai ma loi au dedans d'eux."},nt:{r:"Luc 22:20 ; Hébreux 8:8-12",t:"Cette coupe est la nouvelle alliance en mon sang."},e:"Jérémie annonce une nouvelle alliance, différente de l'ancienne. Jésus institue cette nouvelle alliance à la Cène, scellée par son sang."},
+  {n:23,t:"Effusion de l'Esprit",at:{r:"Joël 2:28-29",t:"Je répandrai mon esprit sur toute chair ; vos fils et vos filles prophétiseront."},nt:{r:"Actes 2:16-17",t:"C'est ici ce qui a été dit par le prophète Joël : Dans les derniers jours, répandrai de mon Esprit."},e:"Le jour de la Pentecôte, Pierre identifie l'effusion de l'Esprit comme l'accomplissement de la prophétie de Joël."},
+  {n:24,t:"Sortie d'Égypte",at:{r:"Osée 11:1",t:"J'ai appelé mon fils hors d'Égypte."},nt:{r:"Matthieu 2:15",t:"Afin que fût accompli ce qui avait été dit par le prophète : J'ai appelé mon fils hors d'Égypte."},e:"Matthieu applique cette parole d'Osée à Jésus, ramené d'Égypte enfant par Joseph."},
+  {n:25,t:"Massacre des innocents",at:{r:"Jérémie 31:15",t:"Une voix se fait entendre à Rama... Rachel pleure ses enfants ; elle refuse d'être consolée."},nt:{r:"Matthieu 2:17-18",t:"Alors s'accomplit ce qui avait été annoncé par Jérémie le prophète."},e:"Le massacre des enfants ordonné par Hérode accomplit cette prophétie de Jérémie."},
+  {n:26,t:"Appelé de Nazareth",at:{r:"Ésaïe 11:1",t:"Il sortira un rejeton (netzer) du tronc d'Isaï."},nt:{r:"Matthieu 2:23",t:"Il alla demeurer dans une ville appelée Nazareth, afin que fût accompli ce qui avait été dit par les prophètes : Il sera appelé Nazaréen."},e:"Le mot « netzer » (rejeton) en hébreu donne « Nazaréen ». Jésus, en venant de Nazareth, accomplit cette parole prophétique."},
+  {n:27,t:"Date de la venue du Messie",at:{r:"Daniel 9:25-26",t:"Depuis le moment où la parole a annoncé... sept semaines et soixante-deux semaines... Après les soixante-deux semaines, le Messie sera retranché."},nt:{r:"Galates 4:4 ; Jean 12:12-13",t:"Mais, quand les temps ont été accomplis, Dieu a envoyé son Fils."},e:"La prophétie des 70 semaines de Daniel donne une chronologie précise de la venue et de la mort du Messie. Jésus entra à Jérusalem et fut crucifié au moment exact prédit."},
+  {n:28,t:"Retour glorieux",at:{r:"Daniel 7:13-14",t:"Quelqu'un de semblable à un fils d'homme... il lui fut donné domination, gloire et royauté."},nt:{r:"Matthieu 24:30 ; Apocalypse 1:7",t:"Le Fils de l'homme viendra sur les nuées du ciel... Voici, il vient avec les nuées."},e:"Jésus s'applique à lui-même le titre de « Fils de l'homme » de Daniel 7, annonçant son retour glorieux."},
+  {n:29,t:"Jugement final",at:{r:"Daniel 12:2",t:"Plusieurs de ceux qui dornt dans la poussière de la terre se réveilleront, les uns pour la vie éternelle, les autres pour l'opprobre."},nt:{r:"Jean 5:28-29",t:"L'heure vient où tous ceux qui sont dans les sépulcres entendront sa voix, et en sortiront."},e:"Jésus enseigne la résurrection finale et le jugement, accomplissant la prophétie de Daniel."},
+  {n:30,t:"Nouveau ciel et nouvelle terre",at:{r:"Ésaïe 65:17",t:"Je crée de nouveaux cieux et une nouvelle terre."},nt:{r:"Apocalypse 21:1",t:"Puis je vis un nouveau ciel et une nouvelle terre ; car le premier ciel et la première terre avaient disparu."},e:"Jean voit dans l'Apocalypse l'accomplissement final de la promesse d'Ésaïe : la création nouvelle où Dieu habitera avec les hommes."},
+];
+
+/* =========================================================
+   THÈMES détaillés pour les sections
+   ========================================================= */
+const THEMES = {
+  grace:[
+    {i:"💝",t:"La grâce, faveur imméritée",d:"La grâce (charis) n'est pas une récompense mais un don. Dieu donne ce que nous ne méritons pas : le pardon, la justice, la vie éternelle."},
+    {i:"🎁",t:"Salut : don gratuit",d:"« Le don gratuit de Dieu, c'est la vie éternelle en Jésus-Christ notre Seigneur » (Romains 6:23). Le salut ne s'achète pas, il se reçoit."},
+    {i:"✝️",t:"Christ a tout accompli",d:"« Tout est accompli » (Jean 19:30). Ajouter nos œuvres à la croix, c'est dire que Christ a échoué. Or Il a parfaitement réussi."},
+    {i:"⚖️",t:"Justification par la foi",d:"Dieu déclare juste le pécheur qui croit en Christ. Ce n'est pas une transformation morale, mais une déclaration légale fondée sur le sang de Jésus."},
+    {i:"🕊️",t:"Plus de condamnation",d:"« Il n'y a donc maintenant aucune condamnation pour ceux qui sont en Jésus-Christ » (Romains 8:1). La grâce efface toute culpabilité."},
+    {i:"👑",t:"Héritiers avec Christ",d:"Par grâce, nous passons du statut d'ennemis à celui d'enfants et cohéritiers. Telle est la richesse de la grâce divine."}
+  ],
+  suffisance:[
+    {i:"✝️",t:"Christ est suffisant",d:"« En lui habite corporellement toute la plénitude de la divinité » (Colossiens 2:9). Rien ne manque en Christ."},
+    {i:"🔑",t:"Unique médiateur",d:"« Il y a un seul médiateur entre Dieu et les hommes, Jésus-Christ homme » (1 Timothée 2:5). Aucun autre n'est nécessaire."},
+    {i:"📖",t:"Auteur et consommateur",d:"« Regardant à Jésus, le fondateur et le consommateur de la foi » (Hébreux 12:2). Il commence et termine notre salut."},
+    {i:"🍞",t:"Pain de vie",d:"« Je suis le pain de vie. Celui qui vient à moi n'aura jamais faim » (Jean 6:35). Christ rassasie entièrement l'âme."},
+    {i:"💧",t:"Eau vive",d:"« Celui qui boira de l'eau que je lui donnerai n'aura jamais soif » (Jean 4:14). Christ désaltère éternellement."},
+    {i:"🌟",t:"Lumière du monde",d:"« Je suis la lumière du monde » (Jean 8:12). En Lui, plus de ténèbres spirituelles."}
+  ],
+  peche:[
+    {i:"🚫",t:"Tous ont péché",d:"« Tous ont péché et sont privés de la gloire de Dieu » (Romains 3:23). Aucun homme n'est juste par lui-même."},
+    {i:"💀",t:"Morts dans le péché",d:"« Vous étiez morts par vos offenses et par vos péchés » (Éphésiens 2:1). L'homme naturel n'est pas malade, il est mort spirituellement."},
+    {i:"🩸",t:"Cœur corrompu",d:"« Le cœur est tortueux par-dessus tout, et méchant » (Jérémie 17:9). La racine du problème est en nous."},
+    {i:"📜",t:"Œuvres souillées",d:"« Toutes nos œuvres sont comme un vêtement souillé » (Ésaïe 64:6). Même nos meilleures œuvres sont impures devant Dieu."},
+    {i:"⛓️",t:"Esclaves du péché",d:"« Quiconque se livre au péché en est esclave » (Jean 8:34). L'homme naturel est captif, incapable de se libérer."},
+    {i:"💔",t:"Séparés de Dieu",d:"« Vos crimes ont mis une séparation entre vous et votre Dieu » (Ésaïe 59:2). Le péché brise la communion avec le Créateur."}
+  ],
+  idolatrie:[
+    {i:"🗿",t:"L'idolâtrie, piège de Satan",d:"« Ce qu'ils immolent, ils l'immolent à des démons » (1 Corinthiens 10:20). Derrière chaque idole se cache une puissance démoniaque."},
+    {i:"👹",t:"Le diable veut l'adoration",d:"Lors de la tentation, Satan dit : « Je te donnerai toutes ces choses, si tu te prosternes devant moi » (Matthieu 4:9). Son but : voler l'adoration due à Dieu."},
+    {i:"⚠️",t:"Fuir les idoles",d:"« Petits enfants, gardez-vous des idoles » (1 Jean 5:21). L'idolâtrie n'est pas un jeu, c'est un piège mortel."},
+    {i:"🔥",t:"Dieu jaloux",d:"« Tu n'auras pas d'autres dieux devant ma face » (Exode 20:3). Dieu ne partage pas sa gloire avec des idoles."},
+    {i:"📿",t:"Fétiches et ancêtres",d:"Invoquer les ancêtres, consulter les fétiches, adorer les astres : tout cela revient à servir des démons, non le vrai Dieu."},
+    {i:"🕯️",t:"Images taillées",d:"« Tu ne te feras point d'image taillée » (Exode 20:4). Toute représentation matérielle du divin est une offense à Dieu."}
+  ],
+  adoration:[
+    {i:"🙏",t:"En esprit",d:"« Les vrais adorateurs adoreront le Père en esprit » (Jean 4:23). L'adoration naît du cœur régénéré par l'Esprit, non des rituels extérieurs."},
+    {i:"📖",t:"En vérité",d:"« Et en vérité » (Jean 4:24). L'adoration doit être conforme à la révélation de Dieu dans sa Parole, non à nos inventions."},
+    {i:"👑",t:"Lui seul",d:"« Tu adoreras le Seigneur, ton Dieu, et tu le serviras lui seul » (Matthieu 4:10). Aucun autre ne mérite l'adoration."},
+    {i:"🚫",t:"Refus des intermédiaires",d:"Ni Marie, ni les saints, ni les anges ne peuvent recevoir l'adoration. « Garde-toi de faire cela... Adore Dieu » (Apocalypse 19:10)."},
+    {i:"🎵",t:"Adoration continue",d:"« Je bénirai l'Éternel en tout temps, sa louange sera toujours dans ma bouche » (Psaume 34:1). L'adoration est une vie, pas un moment."},
+    {i:"🌍",t:"Pour toutes les nations",d:"« Toutes les nations viendront se prosterner devant toi » (Psaume 86:9). L'adoration du vrai Dieu est destinée à toutes les peuples."}
+  ]
+};
+
+/* =========================================================
+   LOGIQUE APP
+   ========================================================= */
+
+// Jour actuel (1-365) basé sur le jour de l'année
+function getDayOfYear(date=new Date()){
+  const start = new Date(date.getFullYear(),0,0);
+  const diff = date - start;
+  const oneDay = 1000*60*60*24;
+  return Math.floor(diff/oneDay);
+}
+
+let currentDay = getDayOfYear();
+const TOTAL = VERSES.length;
+
+// Elements
+const heroDay = document.getElementById('heroDay');
+const verseText = document.getElementById('verseText');
+const verseRef = document.getElementById('verseRef');
+const verseExplanation = document.getElementById('verseExplanation');
+const verseTheme = document.getElementById('verseTheme');
+const marqueeTrack = document.getElementById('marqueeTrack');
+const dayPicker = document.getElementById('dayPicker');
+const prevDay = document.getElementById('prevDay');
+const nextDay = document.getElementById('nextDay');
+const todayBtn = document.getElementById('todayBtn');
+const calendarGrid = document.getElementById('calendarGrid');
+const bellBtn = document.getElementById('bellBtn');
+const toast = document.getElementById('toast');
+
+// Marquee
+function updateMarquee(){
+  const v = VERSES[(currentDay-1)%TOTAL];
+  const html = `<b>📖 ${v.d}</b> — « ${v.t} » &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>📖 ${v.d}</b> — « ${v.t} » &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `;
+  marqueeTrack.innerHTML = html + html;
+}
+
+// Afficher verset
+function showVerse(day){
+  currentDay = day;
+  const v = VERSES[(day-1)%TOTAL];
+  heroDay.textContent = `Jour ${day} / 365 — ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`;
+  verseText.textContent = `« ${v.t} »`;
+  verseRef.textContent = v.d;
+  verseExplanation.innerHTML = `<p>${v.e}</p>`;
+  verseTheme.textContent = `🏷️ ${v.th}`;
+  dayPicker.value = day;
+  updateMarquee();
+  updateCalendar();
+  prevDay.disabled = day<=1;
+  nextDay.disabled = day>=TOTAL;
+}
+
+// Navigation
+prevDay.addEventListener('click',()=>{if(currentDay>1)showVerse(currentDay-1)});
+nextDay.addEventListener('click',()=>{if(currentDay<TOTAL)showVerse(currentDay+1)});
+todayBtn.addEventListener('click',()=>showVerse(getDayOfYear()));
+dayPicker.addEventListener('change',e=>showVerse(parseInt(e.target.value)));
+
+// Remplir le picker
+for(let i=1;i<=TOTAL;i++){
+  const opt = document.createElement('option');
+  opt.value=i;opt.textContent=`Jour ${i} — ${VERSES[(i-1)%TOTAL].d}`;
+  dayPicker.appendChild(opt);
+}
+
+// Calendrier
+function updateCalendar(){
+  calendarGrid.innerHTML='';
+  const today = getDayOfYear();
+  for(let i=1;i<=TOTAL;i++){
+    const d = document.createElement('div');
+    d.className='cal-day';
+    if(i===today)d.classList.add('today');
+    if(i===currentDay)d.classList.add('selected');
+    d.textContent=i;
+    d.addEventListener('click',()=>{
+      showVerse(i);
+      switchView('home');
+    });
+    calendarGrid.appendChild(d);
+  }
+}
+
+// Sidebar
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const menuBtn = document.getElementById('menuBtn');
+const closeBtn = document.getElementById('closeBtn');
+
+function openSidebar(){sidebar.classList.add('open');overlay.classList.add('show')}
+function closeSidebar(){sidebar.classList.remove('open');overlay.classList.remove('show')}
+menuBtn.addEventListener('click',openSidebar);
+closeBtn.addEventListener('click',closeSidebar);
+overlay.addEventListener('click',closeSidebar);
+
+// Navigation views
+function switchView(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-view="${view}"]`)?.classList.add('active');
+  closeSidebar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click',()=>switchView(item.dataset.view));
+});
+
+// Remplir les grilles de thèmes
+function fillThemeGrid(id,themeKey){
+  const grid = document.getElementById(id);
+  THEMES[themeKey].forEach(item=>{
+    const card = document.createElement('div');
+    card.className='glass theme-card';
+    card.innerHTML = `
+      <div class="icon" style="font-size:24px">${item.i}</div>
+      <h4>${item.t}</h4>
+      <p>${item.d}</p>
+    `;
+    grid.appendChild(card);
+  });
+}
+fillThemeGrid('graceGrid','grace');
+fillThemeGrid('suffisanceGrid','suffisance');
+fillThemeGrid('pecheGrid','peche');
+fillThemeGrid('idolatrieGrid','idolatrie');
+fillThemeGrid('adorationGrid','adoration');
+
+// Prophéties
+const prophecyList = document.getElementById('prophecyList');
+PROPHECIES.forEach(p=>{
+  const item = document.createElement('div');
+  item.className='glass prophecy-item';
+  item.innerHTML = `
+    <div class="prophecy-head">
+      <div class="prophecy-num">${p.n}</div>
+      <div class="prophecy-title">${p.t}</div>
+    </div>
+    <div class="prophecy-cols">
+      <div class="prophecy-col">
+        <h5>📜 Ancien Testament</h5>
+        <div class="ref">${p.at.r}</div>
+        <div class="txt">« ${p.at.t} »</div>
+      </div>
+      <div class="prophecy-col fulfill">
+        <h5>✨ Nouveau Testament</h5>
+        <div class="ref">${p.nt.r}</div>
+        <div class="txt">« ${p.nt.t} »</div>
+      </div>
+    </div>
+    <div class="prophecy-exp">💡 ${p.e}</div>
+  `;
+  prophecyList.appendChild(item);
+});
+
+// Cloche — Notification 6h00
+let bellActive = localStorage.getItem('ltcine_bell')==='1';
+if(bellActive)bellBtn.classList.add('active');
+
+function showToast(msg){
+  toast.textContent=msg;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),3000);
+}
+
+bellBtn.addEventListener('click',async()=>{
+  if(!bellActive){
+    if(!('Notification' in window)){
+      showToast('⚠️ Votre navigateur ne supporte pas les notifications');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if(perm==='granted'){
+      bellActive=true;
+      bellBtn.classList.add('active');
+      localStorage.setItem('ltcine_bell','1');
+      showToast('🔔 Notification activée ! Vous serez rappelé chaque jour à 6h00');
+      scheduleNextNotif();
+    } else {
+      showToast('⚠️ Permission refusée. Activez les notifications dans votre navigateur.');
+    }
+  } else {
+    bellActive=false;
+    bellBtn.classList.remove('active');
+    localStorage.setItem('ltcine_bell','0');
+    showToast('🔕 Notification désactivée');
+  }
+});
+
+function scheduleNextNotif(){
+  if(!bellActive)return;
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(6,0,0,0);
+  if(next<=now) next.setDate(next.getDate()+1);
+  const delay = next - now;
+  setTimeout(()=>{
+    if(bellActive && Notification.permission==='granted'){
+      const v = VERSES[(getDayOfYear()-1)%TOTAL];
+      new Notification('LTcine TV — Verset du jour 📖',{
+        body:`${v.d} — "${v.t.substring(0,100)}..."`,
+        icon:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%231F66FF"/><text x="50" y="65" font-size="50" text-anchor="middle" fill="%23FFC107">✝</text></svg>',
+        tag:'ltcine-daily',
+        requireInteraction:true
+      });
+    }
+    scheduleNextNotif();
+  },delay);
+}
+if(bellActive && 'Notification' in window && Notification.permission==='granted'){
+  scheduleNextNotif();
+}
+
+// Init
+showVerse(currentDay);
+</script>
+</body>
+</html>
+
